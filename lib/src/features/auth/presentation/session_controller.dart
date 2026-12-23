@@ -20,6 +20,11 @@ class AuthState {
 
   UserRole get role => user?.role ?? UserRole.customer;
   bool get isStaff => user?.role.isTenantStaff ?? false;
+
+  /// Право записи настроек точки (backend @Roles TENANT_OWNER/MANAGER):
+  /// STAFF и COURIER получают 403, поэтому зона закрыта для них в UI.
+  bool get canManageTenant =>
+      user?.role == UserRole.tenantOwner || user?.role == UserRole.manager;
   bool get isPlatformAdmin => user?.role.isPlatformAdmin ?? false;
   bool get isCourier => user?.role == UserRole.courier;
 }

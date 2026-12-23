@@ -473,4 +473,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get courierEntryButton => 'Кабинет курьера';
+
+  @override
+  String get tenantSettingsTitle => 'Настройки точки';
+
+  @override
+  String get logoSectionTitle => 'Логотип';
+
+  @override
+  String get logoUrlLabel => 'URL логотипа';
+
+  @override
+  String get logoUrlHint => 'Оставьте поле пустым, чтобы убрать логотип';
+
+  @override
+  String get logoUploadButton => 'Загрузить изображение';
+
+  @override
+  String get logoSaveButton => 'Сохранить';
+
+  @override
+  String get logoSavedMessage => 'Логотип сохранён';
 }

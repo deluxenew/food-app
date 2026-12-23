@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,6 +64,23 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return Scaffold(
       appBar: AppBar(
+        // Логотип точки (если задан) — слева от названия на всех вкладках.
+        leading: tenant?.branding.logoUrl != null
+            ? Padding(
+                padding: const EdgeInsets.all(6),
+                child: ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: tenant!.branding.logoUrl!,
+                    width: 36,
+                    height: 36,
+                    fit: BoxFit.cover,
+                    placeholder: (_, _) => const SizedBox(width: 36, height: 36),
+                    errorWidget: (_, _, _) =>
+                        const Icon(Icons.storefront, size: 28),
+                  ),
+                ),
+              )
+            : null,
         title: Text(tenant?.name ?? l10n.appTitle),
         actions: <Widget>[
           if (session.isStaff)

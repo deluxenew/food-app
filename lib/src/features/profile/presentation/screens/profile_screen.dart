@@ -225,6 +225,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onTap: () => context.push('/staff/orders'),
             ),
           ),
+        if (session.canManageTenant)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.image_outlined),
+              title: Text(l10n.tenantSettingsTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/tenant/settings'),
+            ),
+          ),
         if (session.isPlatformAdmin)
           Card(
             child: ListTile(

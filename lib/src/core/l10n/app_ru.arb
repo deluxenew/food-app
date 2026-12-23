@@ -159,5 +159,13 @@
   "myOrdersSavedHint": "Заказы сохраняются на этом устройстве",
   "staffEntryButton": "Заказы точки",
   "platformEntryButton": "Панель платформы",
-  "courierEntryButton": "Кабинет курьера"
+  "courierEntryButton": "Кабинет курьера",
+
+  "tenantSettingsTitle": "Настройки точки",
+  "logoSectionTitle": "Логотип",
+  "logoUrlLabel": "URL логотипа",
+  "logoUrlHint": "Оставьте поле пустым, чтобы убрать логотип",
+  "logoUploadButton": "Загрузить изображение",
+  "logoSaveButton": "Сохранить",
+  "logoSavedMessage": "Логотип сохранён"
 }

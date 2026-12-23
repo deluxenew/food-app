@@ -16,6 +16,7 @@ import '../features/platform/presentation/screens/placeholder_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
 import '../features/tenant/presentation/tenant_controller.dart';
 import '../features/tenant/presentation/screens/tenant_pick_screen.dart';
+import '../features/tenant/presentation/screens/tenant_settings_screen.dart';
 import 'app_shell.dart';
 
 /// Маршруты с guard-редиректами по сессии/роли/тенанту.
@@ -83,6 +84,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (loc == '/staff/orders' && !session.isStaff) {
         return authHome();
       }
+      // Настройки точки пишет только TENANT_OWNER/MANAGER (backend @Roles).
+      if (loc == '/tenant/settings' && !session.canManageTenant) {
+        return authHome();
+      }
       if (loc == '/platform' && !session.isPlatformAdmin) {
         return authHome();
       }
@@ -120,6 +125,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/staff/orders', builder: (_, _) => const StaffOrdersScreen()),
+      GoRoute(
+        path: '/tenant/settings',
+        builder: (_, _) => const TenantSettingsScreen(),
+      ),
       GoRoute(
         path: '/platform',
         builder: (_, _) => const PlaceholderScreen(

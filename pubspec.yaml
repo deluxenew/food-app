@@ -28,6 +28,7 @@ dependencies:
   connectivity_plus: ^7.3.2
   # Формат денег и дат (ru).
   intl: any # версия привязана к flutter_localizations SDK (0.20.2)
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:

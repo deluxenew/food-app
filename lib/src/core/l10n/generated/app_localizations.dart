@@ -963,6 +963,48 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Кабинет курьера'**
   String get courierEntryButton;
+
+  /// No description provided for @tenantSettingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки точки'**
+  String get tenantSettingsTitle;
+
+  /// No description provided for @logoSectionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логотип'**
+  String get logoSectionTitle;
+
+  /// No description provided for @logoUrlLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'URL логотипа'**
+  String get logoUrlLabel;
+
+  /// No description provided for @logoUrlHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оставьте поле пустым, чтобы убрать логотип'**
+  String get logoUrlHint;
+
+  /// No description provided for @logoUploadButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузить изображение'**
+  String get logoUploadButton;
+
+  /// No description provided for @logoSaveButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get logoSaveButton;
+
+  /// No description provided for @logoSavedMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Логотип сохранён'**
+  String get logoSavedMessage;
 }
 
 class _AppLocalizationsDelegate
