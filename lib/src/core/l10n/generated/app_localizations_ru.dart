@@ -1,0 +1,476 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class AppLocalizationsRu extends AppLocalizations {
+  AppLocalizationsRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get appTitle => 'Шаурма';
+
+  @override
+  String get navMenu => 'Меню';
+
+  @override
+  String get navCart => 'Корзина';
+
+  @override
+  String get navProfile => 'Профиль';
+
+  @override
+  String get loadingLabel => 'Загрузка…';
+
+  @override
+  String get retryButton => 'Повторить';
+
+  @override
+  String get cancelButton => 'Отмена';
+
+  @override
+  String get closeButton => 'Закрыть';
+
+  @override
+  String get confirmButton => 'Подтвердить';
+
+  @override
+  String get errorNetwork => 'Проблемы с сетью. Проверьте подключение';
+
+  @override
+  String get errorGeneric => 'Что-то пошло не так';
+
+  @override
+  String get offlineBanner => 'Нет подключения — данные могут быть устаревшими';
+
+  @override
+  String get loginTitle => 'Вход';
+
+  @override
+  String get identifierLabel => 'Эл. почта или телефон';
+
+  @override
+  String get passwordLabel => 'Пароль';
+
+  @override
+  String get loginButton => 'Войти';
+
+  @override
+  String get noAccountQuestion => 'Нет аккаунта?';
+
+  @override
+  String get registerLink => 'Зарегистрироваться';
+
+  @override
+  String get customerRegisterLink => 'Регистрация в витрине';
+
+  @override
+  String get registerShopTitle => 'Регистрация точки';
+
+  @override
+  String get registerShopHint => 'Аккаунт владельца и новая точка общепита';
+
+  @override
+  String get nameLabel => 'Имя';
+
+  @override
+  String get emailLabel => 'Эл. почта';
+
+  @override
+  String get phoneLabel => 'Телефон';
+
+  @override
+  String get shopNameLabel => 'Название точки';
+
+  @override
+  String get shopSlugLabel => 'Слаг точки';
+
+  @override
+  String get shopSlugHint => 'латиницей, например: my-shawarma';
+
+  @override
+  String get createShopButton => 'Создать точку';
+
+  @override
+  String get haveAccountQuestion => 'Уже есть аккаунт?';
+
+  @override
+  String get loginLink => 'Войти';
+
+  @override
+  String get customerRegisterTitle => 'Регистрация в витрине';
+
+  @override
+  String customerRegisterTenant(Object tenant) {
+    return 'Витрина: $tenant';
+  }
+
+  @override
+  String get passwordMinHint => 'Минимум 8 символов';
+
+  @override
+  String get tenantPickTitle => 'Выбор витрины';
+
+  @override
+  String get tenantPickSubtitle =>
+      'Укажите слаг точки общепита, которую хотите открыть';
+
+  @override
+  String get tenantSlugLabel => 'Слаг точки';
+
+  @override
+  String get tenantSlugHint => 'например, demo-shaurma';
+
+  @override
+  String get openTenantButton => 'Открыть витрину';
+
+  @override
+  String get recentTenantsTitle => 'Недавние витрины';
+
+  @override
+  String get tenantLoadError => 'Не удалось загрузить точку. Проверьте слаг';
+
+  @override
+  String get tenantClosedBadge => 'Точка не принимает заказы';
+
+  @override
+  String get changeTenantButton => 'Сменить точку';
+
+  @override
+  String get menuTitle => 'Меню';
+
+  @override
+  String get searchHint => 'Поиск по меню';
+
+  @override
+  String get menuEmpty => 'Меню пусто';
+
+  @override
+  String get menuLoadError => 'Не удалось загрузить меню';
+
+  @override
+  String prepTimeLabel(Object minutes) {
+    return 'Готовка: $minutes мин';
+  }
+
+  @override
+  String weightLabel(Object grams) {
+    return 'Вес: $grams г';
+  }
+
+  @override
+  String caloriesLabel(Object kcal) {
+    return '$kcal ккал';
+  }
+
+  @override
+  String get unavailableBadge => 'Нет в наличии';
+
+  @override
+  String get modifiersTitle => 'Дополнения';
+
+  @override
+  String get requiredBadge => 'Обязательно';
+
+  @override
+  String get modifierError => 'Выберите обязательные дополнения';
+
+  @override
+  String get addToCartButton => 'Добавить в корзину';
+
+  @override
+  String get cartTitle => 'Корзина';
+
+  @override
+  String get cartEmpty => 'Корзина пуста';
+
+  @override
+  String get cartEmptyHint => 'Добавьте позиции из меню';
+
+  @override
+  String cartItemsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# позиций',
+      many: '# позиций',
+      few: '# позиции',
+      one: '# позиция',
+      zero: 'Позиций нет',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subtotalLabel => 'Сумма заказа';
+
+  @override
+  String get discountLabel => 'Скидка';
+
+  @override
+  String get deliveryFeeLabel => 'Доставка';
+
+  @override
+  String get totalLabel => 'Итого';
+
+  @override
+  String get channelPickup => 'Самовывоз';
+
+  @override
+  String get channelDelivery => 'Доставка';
+
+  @override
+  String get clearCartButton => 'Очистить корзину';
+
+  @override
+  String get checkoutButton => 'Оформить заказ';
+
+  @override
+  String get noteLabel => 'Комментарий';
+
+  @override
+  String get noteHint => 'Заметка для кухни или курьера';
+
+  @override
+  String get checkoutTitle => 'Оформление заказа';
+
+  @override
+  String get checkoutNameLabel => 'Ваше имя';
+
+  @override
+  String get checkoutPhoneLabel => 'Телефон';
+
+  @override
+  String get checkoutAddressLabel => 'Адрес доставки';
+
+  @override
+  String get checkoutAddressHint => 'Улица, дом, квартира, подъезд';
+
+  @override
+  String get checkoutNoteLabel => 'Комментарий к заказу';
+
+  @override
+  String get placeOrderButton => 'Подтвердить заказ';
+
+  @override
+  String get requiredFieldsError => 'Заполните обязательные поля';
+
+  @override
+  String get orderPlacedTitle => 'Заказ оформлен';
+
+  @override
+  String orderPlacedMessage(Object number) {
+    return 'Заказ №$number принят. Готовность подтвердит точка.';
+  }
+
+  @override
+  String get trackOrderButton => 'Отслеживать заказ';
+
+  @override
+  String get myOrdersTitle => 'Мои заказы';
+
+  @override
+  String get myOrdersEmpty => 'Заказов пока нет';
+
+  @override
+  String get myOrdersEmptyHint => 'Оформленные заказы появятся здесь';
+
+  @override
+  String get orderStatusCreated => 'Создан';
+
+  @override
+  String get orderStatusConfirmed => 'Подтверждён';
+
+  @override
+  String get orderStatusCooking => 'Готовится';
+
+  @override
+  String get orderStatusReady => 'Готов';
+
+  @override
+  String get orderStatusDelivering => 'Доставляется';
+
+  @override
+  String get orderStatusCompleted => 'Выполнен';
+
+  @override
+  String get orderStatusCancelled => 'Отменён';
+
+  @override
+  String orderTrackTitle(Object number) {
+    return 'Заказ №$number';
+  }
+
+  @override
+  String get orderItemsTitle => 'Состав заказа';
+
+  @override
+  String get orderRefreshButton => 'Обновить';
+
+  @override
+  String get orderCancelTitle => 'Отменить заказ';
+
+  @override
+  String get cancelReasonLabel => 'Причина отмены';
+
+  @override
+  String get cancelReasonHint => 'От 1 до 200 символов';
+
+  @override
+  String get orderCancelUnavailable => 'Отмена недоступна для этого статуса';
+
+  @override
+  String get orderCancelledMessage => 'Заказ отменён';
+
+  @override
+  String get rateOrderTitle => 'Оценка заказа';
+
+  @override
+  String get ratingThanks => 'Спасибо за оценку!';
+
+  @override
+  String get rateSubmitButton => 'Отправить оценку';
+
+  @override
+  String get staffOrdersTitle => 'Заказы точки';
+
+  @override
+  String get staffOrdersEmpty => 'Заказов нет';
+
+  @override
+  String get statusFilterAll => 'Все';
+
+  @override
+  String get nextStatusButton => 'Далее';
+
+  @override
+  String get cancelOrderButton => 'Отменить';
+
+  @override
+  String get versionConflictMessage => 'Заказ изменился — обновите список';
+
+  @override
+  String get ordersLoadError => 'Не удалось загрузить заказы';
+
+  @override
+  String pageIndicator(Object page, Object total) {
+    return 'Страница $page из $total';
+  }
+
+  @override
+  String get prevPageButton => 'Назад';
+
+  @override
+  String get nextPageButton => 'Вперёд';
+
+  @override
+  String get profileTitle => 'Профиль';
+
+  @override
+  String get profileRoleCustomer => 'Клиент';
+
+  @override
+  String get profileRoleStaff => 'Персонал точки';
+
+  @override
+  String get profileRolePlatform => 'Администратор платформы';
+
+  @override
+  String get profileRoleCourier => 'Курьер';
+
+  @override
+  String get profileTenantLabel => 'Точка';
+
+  @override
+  String get logoutButton => 'Выйти';
+
+  @override
+  String get themeSectionTitle => 'Тема';
+
+  @override
+  String get themeSystem => 'Системная';
+
+  @override
+  String get themeLight => 'Светлая';
+
+  @override
+  String get themeDark => 'Тёмная';
+
+  @override
+  String get guestHint => 'Войдите, чтобы управлять заказами точки';
+
+  @override
+  String get platformPlaceholderTitle => 'Платформа';
+
+  @override
+  String get courierPlaceholderTitle => 'Кабинет курьера';
+
+  @override
+  String get placeholderMessage =>
+      'Раздел будет доступен в следующем обновлении приложения';
+
+  @override
+  String get goToStoreButton => 'Открыть витрину';
+
+  @override
+  String get quantityLabel => 'Количество';
+
+  @override
+  String get freeLabel => 'Бесплатно';
+
+  @override
+  String belowMinOrderWarning(Object amount) {
+    return 'Минимальная сумма заказа — $amount';
+  }
+
+  @override
+  String get checkoutChannelTitle => 'Способ получения';
+
+  @override
+  String get customerSectionTitle => 'Контактные данные';
+
+  @override
+  String get passwordLoginTab => 'Паролем';
+
+  @override
+  String get otpLoginTab => 'Кодом';
+
+  @override
+  String get otpCodeLabel => 'Код из письма';
+
+  @override
+  String get sendCodeButton => 'Отправить код';
+
+  @override
+  String otpDevCodeHint(Object code) {
+    return 'Dev-код: $code';
+  }
+
+  @override
+  String get changePasswordTitle => 'Смена пароля';
+
+  @override
+  String get currentPasswordLabel => 'Текущий пароль';
+
+  @override
+  String get newPasswordLabel => 'Новый пароль';
+
+  @override
+  String get changePasswordButton => 'Сменить пароль';
+
+  @override
+  String get passwordChangedMessage => 'Пароль обновлён';
+
+  @override
+  String get myOrdersSavedHint => 'Заказы сохраняются на этом устройстве';
+
+  @override
+  String get staffEntryButton => 'Заказы точки';
+
+  @override
+  String get platformEntryButton => 'Панель платформы';
+
+  @override
+  String get courierEntryButton => 'Кабинет курьера';
+}

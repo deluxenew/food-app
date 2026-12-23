@@ -1,0 +1,39 @@
+name: food_app
+description: "Flutter-приложение мульти-тенантной платформы шавармы"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Сеть и контракты API (конверт {data}, dio-адаптер под web).
+  dio: ^5.11.1
+  # Навигация с guard-редиректами по ролям/сессии.
+  go_router: ^17.5.0
+  # Состояние приложения (notifiers + providers).
+  flutter_riverpod: ^2.6.1
+  # Картинки товаров с дисковым кэшем.
+  cached_network_image: ^3.4.1
+  # Токены сессии в Keychain/Keystore/Credential Manager.
+  flutter_secure_storage: ^11.2.0
+  # Корзины per-tenant, режим темы, недавние витрины.
+  shared_preferences: ^2.5.6
+  # Offline-баннер витрины.
+  connectivity_plus: ^7.3.2
+  # Формат денег и дат (ru).
+  intl: any # версия привязана к flutter_localizations SDK (0.20.2)
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
