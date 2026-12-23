@@ -184,7 +184,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     children: <Widget>[
                       Text(l10n.haveAccountQuestion),
                       TextButton(
-                        onPressed: _busy ? null : () => context.go('/login'),
+                        onPressed: _busy ? null : () => context.push('/login'),
                         child: Text(l10n.loginLink),
                       ),
                     ],

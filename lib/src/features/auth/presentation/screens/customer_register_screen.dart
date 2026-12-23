@@ -189,7 +189,7 @@ class _CustomerRegisterScreenState extends ConsumerState<CustomerRegisterScreen>
                     children: <Widget>[
                       Text(l10n.haveAccountQuestion),
                       TextButton(
-                        onPressed: _busy ? null : () => context.go('/login'),
+                        onPressed: _busy ? null : () => context.push('/login'),
                         child: Text(l10n.loginLink),
                       ),
                     ],

@@ -102,7 +102,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (token != null && token.isNotEmpty) {
       query['token'] = token;
     }
-    context.go('/track/${order.id}?${query.entries.map((e) => '${e.key}=${e.value}').join('&')}');
+    // replace (не go): оформление заменяется трекингом, стрелка «назад»
+    // ведёт в меню, а не к пустой форме уже оформленного заказа.
+    context.replace('/track/${order.id}?${query.entries.map((e) => '${e.key}=${e.value}').join('&')}');
   }
 
   @override

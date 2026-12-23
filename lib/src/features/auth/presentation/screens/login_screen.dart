@@ -227,7 +227,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: <Widget>[
                       Text(l10n.noAccountQuestion),
                       TextButton(
-                        onPressed: _busy ? null : () => context.go('/register'),
+                        onPressed: _busy ? null : () => context.push('/register'),
                         child: Text(l10n.registerLink),
                       ),
                     ],
@@ -238,7 +238,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       TextButton(
                         onPressed: _busy
                             ? null
-                            : () => context.go('/customer-register'),
+                            : () => context.push('/customer-register'),
                         child: Text(l10n.customerRegisterLink),
                       ),
                     ],

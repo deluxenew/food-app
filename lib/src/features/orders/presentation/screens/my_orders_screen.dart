@@ -61,7 +61,9 @@ class MyOrdersScreen extends ConsumerWidget {
                         if (token != null && token.isNotEmpty) {
                           query['token'] = token;
                         }
-                        context.go(
+                        // push (не go): список заказов остаётся в стеке,
+                        // «назад» возвращает к нему.
+                        context.push(
                           '/track/${saved.id}'
                           '?${query.entries.map((e) => '${e.key}=${e.value}').join('&')}',
                         );

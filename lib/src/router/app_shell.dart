@@ -69,7 +69,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             IconButton(
               icon: const Icon(Icons.receipt_long),
               tooltip: l10n.staffEntryButton,
-              onPressed: () => context.go('/staff/orders'),
+              onPressed: () => context.push('/staff/orders'),
             ),
         ],
       ),

@@ -156,11 +156,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: () => context.go('/login'),
+                onPressed: () => context.push('/login'),
                 child: Text(l10n.loginButton),
               ),
               TextButton(
-                onPressed: () => context.go('/customer-register'),
+                onPressed: () => context.push('/customer-register'),
                 child: Text(l10n.customerRegisterLink),
               ),
             ],
@@ -201,7 +201,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             trailing: TextButton(
               onPressed: () {
                 ref.read(tenantControllerProvider.notifier).clear();
-                context.go('/tenant-pick');
+                context.push('/tenant-pick');
               },
               child: Text(l10n.changeTenantButton),
             ),
@@ -214,7 +214,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               leading: const Icon(Icons.receipt_long),
               title: Text(l10n.staffOrdersTitle),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go('/staff/orders'),
+              onTap: () => context.push('/staff/orders'),
             ),
           ),
         if (session.isPlatformAdmin)
@@ -223,7 +223,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               leading: const Icon(Icons.admin_panel_settings),
               title: Text(l10n.platformEntryButton),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go('/platform'),
+              onTap: () => context.push('/platform'),
             ),
           ),
         if (session.isCourier)
@@ -232,7 +232,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               leading: const Icon(Icons.delivery_dining),
               title: Text(l10n.courierEntryButton),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go('/courier'),
+              onTap: () => context.push('/courier'),
             ),
           ),
         Card(
@@ -240,7 +240,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             leading: const Icon(Icons.history),
             title: Text(l10n.myOrdersTitle),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go('/my-orders'),
+            onTap: () => context.push('/my-orders'),
           ),
         ),
         const SizedBox(height: 12),
