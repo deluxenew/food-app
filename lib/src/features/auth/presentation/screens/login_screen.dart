@@ -115,6 +115,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      appBar: AppBar(title: Text(l10n.loginTitle)),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -124,8 +125,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(l10n.loginTitle, style: theme.textTheme.headlineSmall),
-                  const SizedBox(height: 24),
                   SegmentedButton<bool>(
                     segments: <ButtonSegment<bool>>[
                       ButtonSegment<bool>(

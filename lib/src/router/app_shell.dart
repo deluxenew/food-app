@@ -88,10 +88,13 @@ class _AppShellState extends ConsumerState<AppShell> {
             label: l10n.navMenu,
           ),
           NavigationDestination(
-            icon: Badge.count(
-              count: cart.itemCount,
-              child: const Icon(Icons.shopping_cart_outlined),
-            ),
+            // Бейдж скрываем при пустой корзине: Badge.count иначе рисует «0».
+            icon: cart.itemCount > 0
+                ? Badge.count(
+                    count: cart.itemCount,
+                    child: const Icon(Icons.shopping_cart_outlined),
+                  )
+                : const Icon(Icons.shopping_cart_outlined),
             label: l10n.navCart,
           ),
           NavigationDestination(
