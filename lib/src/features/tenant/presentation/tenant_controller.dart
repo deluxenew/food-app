@@ -83,6 +83,15 @@ class TenantController extends StateNotifier<TenantState> {
     }
   }
 
+  /// Гость без точки: по умолчанию тихо открывается последняя
+  /// использованная витрина (сбой — null, UI покажет экран выбора).
+  Future<TenantInfo?> restoreLast() async {
+    if (state.recentSlugs.isEmpty) {
+      return null;
+    }
+    return restoreFor(state.recentSlugs.first);
+  }
+
   /// Смена точки (профиль): контекст гасится, недавние сохраняются.
   void clear() {
     context.slug = null;

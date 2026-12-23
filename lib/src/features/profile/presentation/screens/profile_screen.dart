@@ -163,6 +163,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onPressed: () => context.push('/customer-register'),
                 child: Text(l10n.customerRegisterLink),
               ),
+              if (tenant != null) ...<Widget>[
+                const SizedBox(height: 4),
+                // Гость тоже может сменить витрину (зеркало авторизованных).
+                TextButton(
+                  onPressed: () => context.push('/tenant-pick'),
+                  child: Text(l10n.changeTenantButton),
+                ),
+              ],
             ],
           ),
         ),

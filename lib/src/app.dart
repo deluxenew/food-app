@@ -33,6 +33,9 @@ class _FoodAppState extends ConsumerState<FoodApp> {
         await ref
             .read(tenantControllerProvider.notifier)
             .restoreFor(user!.tenantSlug);
+      } else {
+        // Гость: по умолчанию открывается последняя использованная точка.
+        await ref.read(tenantControllerProvider.notifier).restoreLast();
       }
       if (mounted) {
         ref.read(routerProvider).refresh();
