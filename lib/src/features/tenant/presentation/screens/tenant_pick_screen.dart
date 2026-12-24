@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
+import '../../../auth/presentation/session_controller.dart';
 import '../tenant_controller.dart';
 
 /// Выбор витрины по slug + недавние точки (зеркало resolve-порядка web:
@@ -33,7 +34,11 @@ class _TenantPickScreenState extends ConsumerState<TenantPickScreen> {
     try {
       await ref.read(tenantControllerProvider.notifier).selectBySlug(trimmed);
       if (mounted) {
-        context.go('/home');
+        // Дом курьера — кабинет (authHome()), остальным — витрина.
+        final destination = ref.read(sessionControllerProvider).isCourier
+            ? '/courier'
+            : '/home';
+        context.go(destination);
       }
     } catch (_) {
       // Ошибка в state.error (TenantController).

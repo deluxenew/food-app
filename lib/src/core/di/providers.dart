@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/data/session_store.dart';
 import '../../features/cart/data/cart_repository.dart';
+import '../../features/delivery/data/courier_repository.dart';
 import '../../features/menu/data/menu_repository.dart';
 import '../../features/orders/data/order_tokens_store.dart';
 import '../../features/orders/data/orders_repository.dart';
@@ -81,4 +82,8 @@ final ordersRepositoryProvider = Provider<OrdersRepository>((ref) {
     ref.watch(apiClientProvider),
     ref.watch(orderTokensStoreProvider),
   );
+});
+
+final courierRepositoryProvider = Provider<CourierRepository>((ref) {
+  return CourierRepository(ref.watch(apiClientProvider));
 });

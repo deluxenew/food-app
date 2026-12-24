@@ -4,26 +4,18 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/generated/app_localizations.dart';
 
-/// Роли-заголовки плейсхолдеров (platform / courier).
-enum PlaceholderTitle { platform, courier }
-
-/// Плейсхолдер персональной зоны (SUPER_ADMIN / COURIER):
-/// функциональность выйдет в следующем обновлении — маршрут и вход есть.
+/// Плейсхолдер зоны платформы (SUPER_ADMIN): личный кабинет платформы
+/// выйдет в следующем обновлении — маршрут и вход уже есть.
 class PlaceholderScreen extends ConsumerWidget {
-  const PlaceholderScreen({required this.titleKey, super.key});
-
-  final PlaceholderTitle titleKey;
+  const PlaceholderScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final title = titleKey == PlaceholderTitle.platform
-        ? l10n.platformPlaceholderTitle
-        : l10n.courierPlaceholderTitle;
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(l10n.platformPlaceholderTitle)),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

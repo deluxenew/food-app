@@ -441,9 +441,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformPlaceholderTitle => 'Платформа';
 
   @override
-  String get courierPlaceholderTitle => 'Кабинет курьера';
-
-  @override
   String get placeholderMessage =>
       'Раздел будет доступен в следующем обновлении приложения';
 
@@ -510,6 +507,73 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get courierEntryButton => 'Кабинет курьера';
+
+  @override
+  String get courierCabinetTitle => 'Кабинет курьера';
+
+  @override
+  String get courierStatusWaiting => 'Ожидает курьера';
+
+  @override
+  String get courierStatusAssigned => 'Назначено';
+
+  @override
+  String get courierStatusPickedUp => 'Забрано';
+
+  @override
+  String get courierStatusDelivering => 'В пути';
+
+  @override
+  String get courierStatusDelivered => 'Доставлено';
+
+  @override
+  String get courierStatusCancelled => 'Отменено';
+
+  @override
+  String get courierAcceptButton => 'Принять';
+
+  @override
+  String get courierPickUpButton => 'Забрал заказ';
+
+  @override
+  String get courierOnWayButton => 'В пути';
+
+  @override
+  String get courierDeliveredButton => 'Доставлен';
+
+  @override
+  String get courierNoAddress => 'Адрес не указан';
+
+  @override
+  String get courierEmptyFeed => 'Заданий пока нет';
+
+  @override
+  String courierTaskMoneyLine(Object amount, Object tariff) {
+    return 'Сумма заказа: $amount · Тариф: $tariff';
+  }
+
+  @override
+  String courierCustomerLine(Object name) {
+    return 'Клиент: $name';
+  }
+
+  @override
+  String get courierEarningsTitle => 'Заработок';
+
+  @override
+  String courierEarningsLine(Object count, Object tariff, Object tips) {
+    return 'Доставок: $count · Тарифы: $tariff · Чаевые: $tips';
+  }
+
+  @override
+  String courierEarningsTotalLine(Object total) {
+    return 'Итого: $total';
+  }
+
+  @override
+  String courierEarningsPeriodLine(Object from, Object to) {
+    return 'Период: $from — $to';
+  }
 
   @override
   String get tenantSettingsTitle => 'Настройки точки';

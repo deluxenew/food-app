@@ -6,6 +6,7 @@ import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/register_screen.dart';
 import '../features/auth/presentation/session_controller.dart';
 import '../features/cart/presentation/screens/cart_screen.dart';
+import '../features/delivery/presentation/screens/courier_screen.dart';
 import '../features/menu/presentation/screens/menu_screen.dart';
 import '../features/menu/presentation/screens/splash_screen.dart';
 import '../features/orders/presentation/screens/checkout_screen.dart';
@@ -131,18 +132,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/tenant/settings',
         builder: (_, _) => const TenantSettingsScreen(),
       ),
-      GoRoute(
-        path: '/platform',
-        builder: (_, _) => const PlaceholderScreen(
-          titleKey: PlaceholderTitle.platform,
-        ),
-      ),
-      GoRoute(
-        path: '/courier',
-        builder: (_, _) => const PlaceholderScreen(
-          titleKey: PlaceholderTitle.courier,
-        ),
-      ),
+      GoRoute(path: '/platform', builder: (_, _) => const PlaceholderScreen()),
+      GoRoute(path: '/courier', builder: (_, _) => const CourierScreen()),
     ],
   );
 });

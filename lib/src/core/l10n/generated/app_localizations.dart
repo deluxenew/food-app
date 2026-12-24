@@ -904,12 +904,6 @@ abstract class AppLocalizations {
   /// **'Платформа'**
   String get platformPlaceholderTitle;
 
-  /// No description provided for @courierPlaceholderTitle.
-  ///
-  /// In ru, this message translates to:
-  /// **'Кабинет курьера'**
-  String get courierPlaceholderTitle;
-
   /// No description provided for @placeholderMessage.
   ///
   /// In ru, this message translates to:
@@ -1035,6 +1029,120 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Кабинет курьера'**
   String get courierEntryButton;
+
+  /// No description provided for @courierCabinetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кабинет курьера'**
+  String get courierCabinetTitle;
+
+  /// No description provided for @courierStatusWaiting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидает курьера'**
+  String get courierStatusWaiting;
+
+  /// No description provided for @courierStatusAssigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назначено'**
+  String get courierStatusAssigned;
+
+  /// No description provided for @courierStatusPickedUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрано'**
+  String get courierStatusPickedUp;
+
+  /// No description provided for @courierStatusDelivering.
+  ///
+  /// In ru, this message translates to:
+  /// **'В пути'**
+  String get courierStatusDelivering;
+
+  /// No description provided for @courierStatusDelivered.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доставлено'**
+  String get courierStatusDelivered;
+
+  /// No description provided for @courierStatusCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменено'**
+  String get courierStatusCancelled;
+
+  /// No description provided for @courierAcceptButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять'**
+  String get courierAcceptButton;
+
+  /// No description provided for @courierPickUpButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забрал заказ'**
+  String get courierPickUpButton;
+
+  /// No description provided for @courierOnWayButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'В пути'**
+  String get courierOnWayButton;
+
+  /// No description provided for @courierDeliveredButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доставлен'**
+  String get courierDeliveredButton;
+
+  /// No description provided for @courierNoAddress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес не указан'**
+  String get courierNoAddress;
+
+  /// No description provided for @courierEmptyFeed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заданий пока нет'**
+  String get courierEmptyFeed;
+
+  /// No description provided for @courierTaskMoneyLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма заказа: {amount} · Тариф: {tariff}'**
+  String courierTaskMoneyLine(Object amount, Object tariff);
+
+  /// No description provided for @courierCustomerLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Клиент: {name}'**
+  String courierCustomerLine(Object name);
+
+  /// No description provided for @courierEarningsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заработок'**
+  String get courierEarningsTitle;
+
+  /// No description provided for @courierEarningsLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доставок: {count} · Тарифы: {tariff} · Чаевые: {tips}'**
+  String courierEarningsLine(Object count, Object tariff, Object tips);
+
+  /// No description provided for @courierEarningsTotalLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого: {total}'**
+  String courierEarningsTotalLine(Object total);
+
+  /// No description provided for @courierEarningsPeriodLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период: {from} — {to}'**
+  String courierEarningsPeriodLine(Object from, Object to);
 
   /// No description provided for @tenantSettingsTitle.
   ///
