@@ -100,6 +100,12 @@ abstract class AppLocalizations {
   /// **'Шаурма'**
   String get appTitle;
 
+  /// No description provided for @navHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Главная'**
+  String get navHome;
+
   /// No description provided for @navMenu.
   ///
   /// In ru, this message translates to:
@@ -345,6 +351,72 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сменить точку'**
   String get changeTenantButton;
+
+  /// No description provided for @homeTagline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Горячая шаурма, напитки и комбо — самовывоз или доставка.'**
+  String get homeTagline;
+
+  /// No description provided for @homeOpenBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыто'**
+  String get homeOpenBadge;
+
+  /// No description provided for @homeClosedBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыто'**
+  String get homeClosedBadge;
+
+  /// No description provided for @homeMinOrderLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мин. заказ'**
+  String get homeMinOrderLabel;
+
+  /// No description provided for @homeTodayLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get homeTodayLabel;
+
+  /// No description provided for @homeHoursAllDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Круглосуточно'**
+  String get homeHoursAllDay;
+
+  /// No description provided for @homeDayOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выходной'**
+  String get homeDayOff;
+
+  /// No description provided for @homeCategoriesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категории'**
+  String get homeCategoriesTitle;
+
+  /// No description provided for @homePopularTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Популярное'**
+  String get homePopularTitle;
+
+  /// No description provided for @homeOpenMenuButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть меню'**
+  String get homeOpenMenuButton;
+
+  /// No description provided for @homeAllMenuLink.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё меню →'**
+  String get homeAllMenuLink;
 
   /// No description provided for @menuTitle.
   ///

@@ -33,7 +33,7 @@ class _TenantPickScreenState extends ConsumerState<TenantPickScreen> {
     try {
       await ref.read(tenantControllerProvider.notifier).selectBySlug(trimmed);
       if (mounted) {
-        context.go('/menu');
+        context.go('/home');
       }
     } catch (_) {
       // Ошибка в state.error (TenantController).

@@ -24,7 +24,7 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  static const List<String> _tabs = <String>['/menu', '/cart', '/profile'];
+  static const List<String> _tabs = <String>['/home', '/menu', '/cart', '/profile'];
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   bool _offline = false;
@@ -56,14 +56,19 @@ class _AppShellState extends ConsumerState<AppShell> {
     final cart = ref.watch(cartControllerProvider);
 
     var index = 0;
-    if (location.startsWith('/cart')) {
+    if (location.startsWith('/menu')) {
       index = 1;
-    } else if (location.startsWith('/profile')) {
+    } else if (location.startsWith('/cart')) {
       index = 2;
+    } else if (location.startsWith('/profile')) {
+      index = 3;
     }
 
+    // На «Главной» AppBar скрыт: брендинг точки живёт в hero-экране;
+    // вход персонала (staff) доступен с других вкладок и из профиля.
+    final isHome = location == '/home';
     return Scaffold(
-      appBar: AppBar(
+      appBar: isHome ? null : AppBar(
         // Логотип точки (если задан) — слева от названия на всех вкладках.
         leading: tenant?.branding.logoUrl != null
             ? Padding(
@@ -91,16 +96,26 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
         ],
       ),
-      body: Column(
-        children: <Widget>[
-          if (_offline) OfflineBanner(message: l10n.offlineBanner),
-          Expanded(child: widget.child),
-        ],
+      body: SafeArea(
+        // На «Главной» AppBar нет — экранируем статус-бар сами;
+        // низ уже обработан Scaffold (NavigationBar — persistent footer).
+        top: isHome,
+        bottom: false,
+        child: Column(
+          children: <Widget>[
+            if (_offline) OfflineBanner(message: l10n.offlineBanner),
+            Expanded(child: widget.child),
+          ],
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
         onDestinationSelected: (target) => context.go(_tabs[target]),
         destinations: <Widget>[
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            label: l10n.navHome,
+          ),
           NavigationDestination(
             icon: const Icon(Icons.restaurant_menu),
             label: l10n.navMenu,

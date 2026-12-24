@@ -15,6 +15,7 @@ import '../features/orders/presentation/screens/staff_orders_screen.dart';
 import '../features/platform/presentation/screens/placeholder_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
 import '../features/tenant/presentation/tenant_controller.dart';
+import '../features/tenant/presentation/screens/home_screen.dart';
 import '../features/tenant/presentation/screens/tenant_pick_screen.dart';
 import '../features/tenant/presentation/screens/tenant_settings_screen.dart';
 import 'app_shell.dart';
@@ -41,7 +42,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           return '/courier';
         }
         if (tenantState.hasTenant) {
-          return '/menu';
+          return '/home';
         }
         return '/tenant-pick';
       }
@@ -109,6 +110,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),
         routes: <RouteBase>[
+          GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           GoRoute(path: '/menu', builder: (_, _) => const MenuScreen()),
           GoRoute(path: '/cart', builder: (_, _) => const CartScreen()),
           GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),

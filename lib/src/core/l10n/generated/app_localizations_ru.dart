@@ -12,6 +12,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appTitle => 'Шаурма';
 
   @override
+  String get navHome => 'Главная';
+
+  @override
   String get navMenu => 'Меню';
 
   @override
@@ -136,6 +139,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get changeTenantButton => 'Сменить точку';
+
+  @override
+  String get homeTagline =>
+      'Горячая шаурма, напитки и комбо — самовывоз или доставка.';
+
+  @override
+  String get homeOpenBadge => 'Открыто';
+
+  @override
+  String get homeClosedBadge => 'Закрыто';
+
+  @override
+  String get homeMinOrderLabel => 'Мин. заказ';
+
+  @override
+  String get homeTodayLabel => 'Сегодня';
+
+  @override
+  String get homeHoursAllDay => 'Круглосуточно';
+
+  @override
+  String get homeDayOff => 'Выходной';
+
+  @override
+  String get homeCategoriesTitle => 'Категории';
+
+  @override
+  String get homePopularTitle => 'Популярное';
+
+  @override
+  String get homeOpenMenuButton => 'Открыть меню';
+
+  @override
+  String get homeAllMenuLink => 'Всё меню →';
 
   @override
   String get menuTitle => 'Меню';

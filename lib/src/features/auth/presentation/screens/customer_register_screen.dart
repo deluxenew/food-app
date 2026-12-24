@@ -81,7 +81,7 @@ class _CustomerRegisterScreenState extends ConsumerState<CustomerRegisterScreen>
         // Точка не подтянулась — экран выбора.
       }
       if (mounted) {
-        context.go('/menu');
+        context.go('/home');
       }
     } on Object catch (error) {
       setState(() => _error = ApiError.from(error).message);

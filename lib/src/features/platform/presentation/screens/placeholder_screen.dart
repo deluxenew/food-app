@@ -37,7 +37,7 @@ class PlaceholderScreen extends ConsumerWidget {
                   textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: () => context.go('/menu'),
+                onPressed: () => context.go('/home'),
                 child: Text(l10n.goToStoreButton),
               ),
             ],

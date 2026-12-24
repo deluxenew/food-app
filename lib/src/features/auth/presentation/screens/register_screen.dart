@@ -81,7 +81,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         // Точка не подтянулась — экран выбора/ручной ввод.
       }
       if (mounted) {
-        context.go('/menu');
+        context.go('/home');
       }
     } on Object catch (error) {
       setState(() => _error = ApiError.from(error).message);

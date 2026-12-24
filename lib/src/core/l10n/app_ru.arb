@@ -1,6 +1,7 @@
 {
   "@@locale": "ru",
   "appTitle": "Шаурма",
+  "navHome": "Главная",
   "navMenu": "Меню",
   "navCart": "Корзина",
   "navProfile": "Профиль",
@@ -46,6 +47,18 @@
   "tenantLoadError": "Не удалось загрузить точку. Проверьте слаг",
   "tenantClosedBadge": "Точка не принимает заказы",
   "changeTenantButton": "Сменить точку",
+
+  "homeTagline": "Горячая шаурма, напитки и комбо — самовывоз или доставка.",
+  "homeOpenBadge": "Открыто",
+  "homeClosedBadge": "Закрыто",
+  "homeMinOrderLabel": "Мин. заказ",
+  "homeTodayLabel": "Сегодня",
+  "homeHoursAllDay": "Круглосуточно",
+  "homeDayOff": "Выходной",
+  "homeCategoriesTitle": "Категории",
+  "homePopularTitle": "Популярное",
+  "homeOpenMenuButton": "Открыть меню",
+  "homeAllMenuLink": "Всё меню →",
 
   "menuTitle": "Меню",
   "searchHint": "Поиск по меню",
