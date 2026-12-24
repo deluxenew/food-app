@@ -46,7 +46,17 @@ class _FoodAppState extends ConsumerState<FoodApp> {
   @override
   Widget build(BuildContext context) {
     // Смена сессии/точки → пересчёт guard-редиректов.
-    ref.listen<AuthState>(sessionControllerProvider, (_, _) {
+    ref.listen<AuthState>(sessionControllerProvider, (previous, next) {
+      final slug = next.user?.tenantSlug;
+      if (next.isAuthenticated && slug != null && slug.isNotEmpty) {
+        // Точка пользователя проставляется в контекст (X-Tenant-Slug):
+        // курьер/персонал попадают в свои зоны без выбора витрины.
+        ref.read(tenantContextProvider).slug = slug;
+        if (ref.read(tenantControllerProvider).tenant?.slug != slug) {
+          // TenantInfo подтягивается тихо (тема/витрина); сбой — UI сам решит.
+          ref.read(tenantControllerProvider.notifier).restoreFor(slug);
+        }
+      }
       ref.read(routerProvider).refresh();
     });
     ref.listen<TenantState>(tenantControllerProvider, (_, _) {

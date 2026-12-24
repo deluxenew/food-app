@@ -78,6 +78,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
+      // Кабинет курьера не требует выбранной витрины: tenantSlug
+      // проставляется в контекст при логине (X-Tenant-Slug), а лента
+      // курьера не зависит от TenantInfo.
+      if (loc == '/courier' && session.isCourier) {
+        return null;
+      }
+
       // Витрина (меню/корзина/оформление/профиль) требует точку.
       if (!tenantState.hasTenant) {
         return '/tenant-pick';
