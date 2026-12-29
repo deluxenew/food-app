@@ -46,8 +46,19 @@ class SessionController extends StateNotifier<AuthState> {
   }
 
   /// Email ИЛИ телефон (ровно одно из полей — контракт backend).
-  Future<void> login({String? email, String? phone, required String password}) async {
-    await repository.login(email: email, phone: phone, password: password);
+  /// [expectedRole] — проверка роли для выделенных экранов входа.
+  Future<void> login({
+    String? email,
+    String? phone,
+    required String password,
+    UserRole? expectedRole,
+  }) async {
+    await repository.login(
+      email: email,
+      phone: phone,
+      password: password,
+      expectedRole: expectedRole,
+    );
     state = AuthState(status: AuthStatus.authenticated, user: session.user);
   }
 

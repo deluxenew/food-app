@@ -5,6 +5,8 @@ import '../features/auth/presentation/screens/customer_register_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/register_screen.dart';
 import '../features/auth/presentation/session_controller.dart';
+import '../features/auth/domain/role_login_routes.dart';
+import '../features/auth/domain/user_role.dart';
 import '../features/cart/presentation/screens/cart_screen.dart';
 import '../features/delivery/presentation/screens/courier_screen.dart';
 import '../features/menu/presentation/screens/menu_screen.dart';
@@ -61,13 +63,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         return authHome();
       }
 
-      // Авторизованному вход/регистрация не нужны.
+      // Общий и 6 ролевых экранов входа.
+      final isLoginRoute = loc == '/login' || roleLoginRoutes.containsKey(loc);
+
+      // Авторизованному вход/регистрация не нужны (включая ролевые экраны).
       if (session.isAuthenticated &&
-          (loc == '/login' || loc == '/register' || loc == '/customer-register')) {
+          (isLoginRoute ||
+              loc == '/register' ||
+              loc == '/customer-register')) {
         return authHome();
       }
       // Гостю вход/регистрация доступны всегда.
-      if (loc == '/login' || loc == '/register') {
+      if (isLoginRoute || loc == '/register') {
         return null;
       }
 
@@ -109,6 +116,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: <RouteBase>[
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      for (final MapEntry<String, UserRole> entry in roleLoginRoutes.entries)
+        GoRoute(
+          path: entry.key,
+          builder: (_, _) => LoginScreen(expectedRole: entry.value),
+        ),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       GoRoute(
         path: '/customer-register',

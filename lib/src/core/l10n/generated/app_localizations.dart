@@ -214,6 +214,78 @@ abstract class AppLocalizations {
   /// **'Регистрация в витрине'**
   String get customerRegisterLink;
 
+  /// No description provided for @roleLoginLinksTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход для своей роли'**
+  String get roleLoginLinksTitle;
+
+  /// No description provided for @roleLoginBackLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'К общему входу'**
+  String get roleLoginBackLabel;
+
+  /// No description provided for @roleLoginTenantOwnerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход для владельца точки'**
+  String get roleLoginTenantOwnerTitle;
+
+  /// No description provided for @roleLoginTenantOwnerSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управление своей точкой общепита'**
+  String get roleLoginTenantOwnerSubtitle;
+
+  /// No description provided for @roleLoginManagerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход для менеджера'**
+  String get roleLoginManagerTitle;
+
+  /// No description provided for @roleLoginManagerSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказы и настройки точки'**
+  String get roleLoginManagerSubtitle;
+
+  /// No description provided for @roleLoginStaffTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход для сотрудника'**
+  String get roleLoginStaffTitle;
+
+  /// No description provided for @roleLoginStaffSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очередь заказов точки'**
+  String get roleLoginStaffSubtitle;
+
+  /// No description provided for @roleLoginCourierTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход курьера'**
+  String get roleLoginCourierTitle;
+
+  /// No description provided for @roleLoginCourierSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доставка и заработок'**
+  String get roleLoginCourierSubtitle;
+
+  /// No description provided for @roleLoginCustomerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход для покупателя'**
+  String get roleLoginCustomerTitle;
+
+  /// No description provided for @roleLoginCustomerSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказы в витрине'**
+  String get roleLoginCustomerSubtitle;
+
   /// No description provided for @registerShopTitle.
   ///
   /// In ru, this message translates to:

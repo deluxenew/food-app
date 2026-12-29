@@ -5,6 +5,7 @@ import 'core/di/providers.dart';
 import 'core/l10n/generated/app_localizations.dart';
 import 'core/presentation/theme_controller.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/domain/role_login_routes.dart';
 import 'features/auth/presentation/session_controller.dart';
 import 'features/tenant/presentation/tenant_controller.dart';
 import 'router/app_router.dart';
@@ -46,18 +47,19 @@ class _FoodAppState extends ConsumerState<FoodApp> {
   @override
   Widget build(BuildContext context) {
     // Смена сессии/точки → пересчёт guard-редиректов.
-    ref.listen<AuthState>(sessionControllerProvider, (previous, next) {
+    ref.listen<AuthState>(sessionControllerProvider, (previous, next) async {
       final slug = next.user?.tenantSlug;
       if (next.isAuthenticated && slug != null && slug.isNotEmpty) {
         // Точка пользователя проставляется в контекст (X-Tenant-Slug):
         // курьер/персонал попадают в свои зоны без выбора витрины.
         ref.read(tenantContextProvider).slug = slug;
         if (ref.read(tenantControllerProvider).tenant?.slug != slug) {
-          // TenantInfo подтягивается тихо (тема/витрина); сбой — UI сам решит.
-          ref.read(tenantControllerProvider.notifier).restoreFor(slug);
+          // TenantInfo подтягивается ДО навигации: guard не пустит на
+          // витрину без выбранной точки, иначе гонка refresh до загрузки.
+          await ref.read(tenantControllerProvider.notifier).restoreFor(slug);
         }
       }
-      ref.read(routerProvider).refresh();
+      _routeAfterAuth(next);
     });
     ref.listen<TenantState>(tenantControllerProvider, (_, _) {
       ref.read(routerProvider).refresh();
@@ -83,5 +85,40 @@ class _FoodAppState extends ConsumerState<FoodApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     );
+  }
+
+  /// Авторизовались, стоя на экране входа → ведём в зону роли.
+  ///
+  /// Guard-редирект не пересчитывается для push-маршрутов при refresh():
+  /// go_router пересчитывает его по базовому маршруту стека, а не по
+  /// открытому экрану входа (экран входа открывается через context.push).
+  /// Поэтому навигация явная (go) — она заменяет стек и не оставляет
+  /// тупика на экране входа. Регистрация ведёт себя сама (go('/home')).
+  void _routeAfterAuth(AuthState session) {
+    final router = ref.read(routerProvider);
+    if (session.isAuthenticated) {
+      final loc = router.routerDelegate.currentConfiguration.matches.last
+          .matchedLocation;
+      final isLoginRoute = loc == '/login' || roleLoginRoutes.containsKey(loc);
+      if (isLoginRoute) {
+        router.go(_authHome(session));
+        return;
+      }
+    }
+    router.refresh();
+  }
+
+  /// Дом роли: платформа → курьер → витрина точки → выбор витрины.
+  String _authHome(AuthState session) {
+    if (session.isPlatformAdmin) {
+      return '/platform';
+    }
+    if (session.isCourier) {
+      return '/courier';
+    }
+    if (ref.read(tenantControllerProvider).hasTenant) {
+      return '/home';
+    }
+    return '/tenant-pick';
   }
 }

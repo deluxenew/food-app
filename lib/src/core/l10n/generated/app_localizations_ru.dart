@@ -69,6 +69,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String get customerRegisterLink => 'Регистрация в витрине';
 
   @override
+  String get roleLoginLinksTitle => 'Вход для своей роли';
+
+  @override
+  String get roleLoginBackLabel => 'К общему входу';
+
+  @override
+  String get roleLoginTenantOwnerTitle => 'Вход для владельца точки';
+
+  @override
+  String get roleLoginTenantOwnerSubtitle => 'Управление своей точкой общепита';
+
+  @override
+  String get roleLoginManagerTitle => 'Вход для менеджера';
+
+  @override
+  String get roleLoginManagerSubtitle => 'Заказы и настройки точки';
+
+  @override
+  String get roleLoginStaffTitle => 'Вход для сотрудника';
+
+  @override
+  String get roleLoginStaffSubtitle => 'Очередь заказов точки';
+
+  @override
+  String get roleLoginCourierTitle => 'Вход курьера';
+
+  @override
+  String get roleLoginCourierSubtitle => 'Доставка и заработок';
+
+  @override
+  String get roleLoginCustomerTitle => 'Вход для покупателя';
+
+  @override
+  String get roleLoginCustomerSubtitle => 'Заказы в витрине';
+
+  @override
   String get registerShopTitle => 'Регистрация точки';
 
   @override

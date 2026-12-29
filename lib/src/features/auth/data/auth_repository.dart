@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../domain/auth_user.dart';
+import '../domain/user_role.dart';
 import 'session_store.dart';
 
 /// Сессия после login/register/otp-verify: токены + пользователь.
@@ -28,15 +29,20 @@ class AuthRepository {
 
   /// POST /auth/login — backend принимает email ИЛИ телефон
   /// (ровно одно из полей); 5 неудач на identifier → lock 15 мин → 429.
+  /// [expectedRole] (если задан) проверяется backend после пароля:
+  /// при несовпадении роли — 403 FORBIDDEN без выдачи токенов.
   Future<AuthSession> login({
     String? email,
     String? phone,
     required String password,
+    UserRole? expectedRole,
   }) async {
     final hasEmail = email != null && email.isNotEmpty;
-    final body = hasEmail
-        ? <String, dynamic>{'email': email, 'password': password}
-        : <String, dynamic>{'phone': phone, 'password': password};
+    final body = <String, dynamic>{
+      if (hasEmail) 'email': email else 'phone': phone,
+      'password': password,
+      if (expectedRole != null) 'expectedRole': expectedRole.apiValue,
+    };
     final response = await api.dio.post('/auth/login', data: body);
     final payload = await _persistTokenPayload(response);
     return AuthSession(accessToken: payload.accessToken, user: payload.user);

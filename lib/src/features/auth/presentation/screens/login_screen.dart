@@ -7,13 +7,44 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../features/tenant/presentation/tenant_controller.dart';
 import '../../data/auth_repository.dart';
+import '../../domain/role_login_routes.dart';
+import '../../domain/user_role.dart';
 import '../session_controller.dart';
+
+/// Заголовок выделенного экрана входа (роль задаёт backend `expectedRole`).
+/// PLATFORM (SUPER_ADMIN) — не экран входа в app (платформа только в web),
+/// поэтому в `roleLoginRoutes` его нет; wildcards ниже — защитные.
+String _roleTitle(AppLocalizations l10n, UserRole role) => switch (role) {
+      UserRole.tenantOwner => l10n.roleLoginTenantOwnerTitle,
+      UserRole.manager => l10n.roleLoginManagerTitle,
+      UserRole.staff => l10n.roleLoginStaffTitle,
+      UserRole.courier => l10n.roleLoginCourierTitle,
+      UserRole.customer => l10n.roleLoginCustomerTitle,
+      _ => l10n.loginTitle,
+    };
+
+String _roleSubtitle(AppLocalizations l10n, UserRole role) => switch (role) {
+      UserRole.tenantOwner => l10n.roleLoginTenantOwnerSubtitle,
+      UserRole.manager => l10n.roleLoginManagerSubtitle,
+      UserRole.staff => l10n.roleLoginStaffSubtitle,
+      UserRole.courier => l10n.roleLoginCourierSubtitle,
+      UserRole.customer => l10n.roleLoginCustomerSubtitle,
+      _ => l10n.loginTitle,
+    };
 
 /// Вход: пароль (email ИЛИ телефон — backend принимает ровно одно поле)
 /// или OTP-код (запрос кода → проверка; dev-код показывается, если backend
 /// вернул его в ответе).
+///
+/// С общим маршрутом `/login` работает как прежде; на выделенных маршрутах
+/// из [roleLoginRoutes] передаёт `expectedRole` в `POST /auth/login`.
+/// OTP остаётся доступен только общему и покупательскому входу:
+/// `/auth/otp-verify` не принимает `expectedRole`.
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.expectedRole});
+
+  /// Ожидаемая роль для этого экрана входа (`expectedRole` в контракте backend).
+  final UserRole? expectedRole;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -29,6 +60,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _busy = false;
   String? _error;
   OtpRequestResult? _otpSent;
+
+  bool get _allowOtp =>
+      widget.expectedRole == null || widget.expectedRole == UserRole.customer;
 
   @override
   void dispose() {
@@ -88,6 +122,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           email: isEmail ? identifier : null,
           phone: isEmail ? null : identifier,
           password: _passwordController.text,
+          expectedRole: widget.expectedRole,
         );
       }
       // Навигация: guard-редирект router refresh по смене сессии.
@@ -109,13 +144,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
   }
 
+  void _back() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.replace('/login');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final role = widget.expectedRole;
+    final title = role == null ? l10n.loginTitle : _roleTitle(l10n, role);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.loginTitle)),
+      appBar: AppBar(
+        title: Text(title),
+        // Выделенный экран, открытый напрямую (deep-link), не должен быть тупиком.
+        leading: role == null
+            ? null
+            : IconButton(
+                tooltip: l10n.roleLoginBackLabel,
+                icon: const Icon(Icons.arrow_back),
+                onPressed: _back,
+              ),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -125,25 +180,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  SegmentedButton<bool>(
-                    segments: <ButtonSegment<bool>>[
-                      ButtonSegment<bool>(
-                        value: false,
-                        label: Text(l10n.passwordLoginTab),
-                        icon: const Icon(Icons.password),
-                      ),
-                      ButtonSegment<bool>(
-                        value: true,
-                        label: Text(l10n.otpLoginTab),
-                        icon: const Icon(Icons.sms),
-                      ),
-                    ],
-                    selected: <bool>{_otpMode},
-                    onSelectionChanged: _busy ? null : (selection) {
-                      _switchMode(selection.first);
-                    },
-                  ),
-                  const SizedBox(height: 16),
+                  if (role != null) ...<Widget>[
+                    Text(
+                      _roleSubtitle(l10n, role),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_allowOtp) ...<Widget>[
+                    SegmentedButton<bool>(
+                      segments: <ButtonSegment<bool>>[
+                        ButtonSegment<bool>(
+                          value: false,
+                          label: Text(l10n.passwordLoginTab),
+                          icon: const Icon(Icons.password),
+                        ),
+                        ButtonSegment<bool>(
+                          value: true,
+                          label: Text(l10n.otpLoginTab),
+                          icon: const Icon(Icons.sms),
+                        ),
+                      ],
+                      selected: <bool>{_otpMode},
+                      onSelectionChanged: _busy ? null : (selection) {
+                        _switchMode(selection.first);
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   TextField(
                     controller: _identifierController,
                     enabled: !_busy && (_otpSent == null),
@@ -242,6 +306,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ],
                   ),
+                  // Ссылки на 6 выделенных экранов — только под формой общего входа,
+                  // чтобы порядок полей и кнопки «Войти» не менялся.
+                  if (role == null) ...<Widget>[
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.roleLoginLinksTitle,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    for (final MapEntry<String, UserRole> entry
+                        in roleLoginRoutes.entries)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: OutlinedButton(
+                          onPressed: _busy
+                              ? null
+                              : () => context.push(entry.key),
+                          child: Text(_roleTitle(l10n, entry.value)),
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),
