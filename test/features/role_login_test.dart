@@ -166,6 +166,94 @@ FakeResponse _commonGet(RequestOptions options) {
   );
 }
 
+/// Единый межклиентский контракт домов после входа (см. food/AGENTS.md).
+const Map<UserRole, String> contractHomes = <UserRole, String>{
+  UserRole.superAdmin: '/platform',
+  UserRole.tenantOwner: '/home',
+  UserRole.manager: '/home',
+  UserRole.staff: '/staff/orders',
+  UserRole.courier: '/courier',
+  UserRole.customer: '/home',
+};
+
+/// GET-ответы зон после логина: каталог/заказы/курьер — пустые, чтобы
+/// pumpAndSettle не упирался в реальные эндпоинты.
+FakeResponse _contractGet(RequestOptions options) {
+  final path = options.uri.path;
+  if (path.endsWith('/tenant/info')) {
+    return FakeResponse(
+      statusCode: 200,
+      body: <String, dynamic>{'data': _tenantJson()},
+    );
+  }
+  if (path.contains('/menu')) {
+    return FakeResponse(
+      statusCode: 200,
+      body: <String, dynamic>{'data': <Map<String, dynamic>>[]},
+    );
+  }
+  if (path.contains('/orders') || path.contains('/queue')) {
+    return FakeResponse(
+      statusCode: 200,
+      body: <String, dynamic>{'data': <Map<String, dynamic>>[]},
+    );
+  }
+  if (path.endsWith('/courier/delivery')) {
+    return FakeResponse(
+      statusCode: 200,
+      body: <String, dynamic>{'data': <Map<String, dynamic>>[]},
+    );
+  }
+  if (path.endsWith('/courier/earnings')) {
+    return FakeResponse(
+      statusCode: 200,
+      body: <String, dynamic>{
+        'data': <String, dynamic>{
+          'deliveriesCount': 0,
+          'totalTariff': '0.00',
+          'totalTips': '0.00',
+          'total': '0.00',
+          'period': <String, dynamic>{'from': '2026-12-01', 'to': '2026-12-30'},
+        },
+      },
+    );
+  }
+  return _commonGet(options);
+}
+
+/// Обратная карта роль → путь ролевого экрана входа (в roleLoginRoutes
+/// ключами являются пути). SUPER_ADMIN входит через общий /login.
+const Map<UserRole, String> roleLoginPath = <UserRole, String>{
+  UserRole.superAdmin: '/login',
+  UserRole.tenantOwner: '/login/tenant-owner',
+  UserRole.manager: '/login/manager',
+  UserRole.staff: '/login/staff',
+  UserRole.courier: '/login/courier',
+  UserRole.customer: '/login/customer',
+};
+
+/// Реальный логин через UI выделенного (или общего для SUPER_ADMIN) экрана.
+Future<void> _loginThroughUi(_Harness app, UserRole role) async {
+  final tester = app.tester;
+  final route = roleLoginPath[role]!;
+  app.router.push(route);
+  await tester.pumpAndSettle();
+
+  // Часть экранов (клиентский) открывается на OTP-вкладке — выбираем пароль.
+  final passwordTab = find.text('Паролем');
+  if (passwordTab.evaluate().isNotEmpty) {
+    await tester.tap(passwordTab.first);
+    await tester.pumpAndSettle();
+  }
+
+  final fields = find.byType(TextField);
+  final email = '${role.apiValue.toLowerCase()}@demo.local';
+  await tester.enterText(fields.first, email);
+  await tester.enterText(fields.at(1), 'ChangeMe123!');
+  await tester.tap(find.text('Войти'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('AuthRepository.login / expectedRole', () {
     test('без expectedRole тело не содержит поле (общий вход)', () async {
@@ -459,6 +547,36 @@ void main() {
       expect(app.lastLoginBody().containsKey('expectedRole'), isFalse);
       expect(app.location, '/home');
     });
+  });
+
+  group('Контракт домов после входа — все 6 ролей (реальный UI-логин)', () {
+    for (final role in UserRole.values) {
+      testWidgets('${role.apiValue} → ${contractHomes[role]}',
+          (WidgetTester tester) async {
+        final app = await _openApp(
+          tester,
+          handler: (options) {
+            if (options.method == 'POST' &&
+                options.uri.path.endsWith('/auth/login')) {
+              return FakeResponse(
+                statusCode: 201,
+                body: <String, dynamic>{
+                  'data': <String, dynamic>{
+                    'accessToken': 'tok',
+                    'user': _userJson(role),
+                  },
+                },
+              );
+            }
+            return _contractGet(options);
+          },
+        );
+
+        await _loginThroughUi(app, role);
+
+        expect(app.location, contractHomes[role]);
+      });
+    }
   });
 }
 

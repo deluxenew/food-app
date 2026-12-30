@@ -182,11 +182,12 @@ void main() {
     expect(find.text('Платформа'), findsNothing);
   });
 
-  testWidgets('STAFF: нижняя панель — витрина + заказы точки',
+  testWidgets('STAFF: стартовый дом — заказы точки; панель ролевая',
       (WidgetTester tester) async {
     final router = await _openApp(tester, UserRole.staff);
 
-    expect(_location(router), '/home');
+    // Единый контракт: дом STAFF — /staff/orders.
+    expect(_location(router), '/staff/orders');
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
     // Точный состав панели: «Мои заказы» у персонала отсутствует
@@ -201,11 +202,15 @@ void main() {
     expect(find.text('Настройки'), findsNothing);
   });
 
-  testWidgets('STAFF: тап «Заказы» открывает зону staff/orders в шелле',
+  testWidgets('STAFF: тап «Заказы» с витрины открывает зону staff/orders в шелле',
       (WidgetTester tester) async {
     final router = await _openApp(tester, UserRole.staff);
 
-    // Явный путь персонала в заказы точки с «Главной» (проблема промта).
+    // Стартовый дом STAFF — заказы; для проверки таба уходим на витрину.
+    router.go('/home');
+    await tester.pumpAndSettle();
+    expect(_location(router), '/home');
+
     await tester.tap(find.text('Заказы'));
     await tester.pumpAndSettle();
 

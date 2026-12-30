@@ -128,7 +128,8 @@ class _FoodAppState extends ConsumerState<FoodApp> {
       return;
     }
     if (ref.read(tenantControllerProvider).hasTenant) {
-      router.go('/home');
+      // Единый контракт домов: STAFF → /staff/orders, остальные → /home.
+      router.go(roleHomeRoute(session.role));
       return;
     }
 

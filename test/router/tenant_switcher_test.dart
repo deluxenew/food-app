@@ -325,15 +325,16 @@ void main() {
       role: UserRole.staff,
       tenantsResponse: _tenants(_twoTenants),
     );
-    expect(h.location, '/home');
+    // Контракт: стартовый дом STAFF — заказы точки.
+    expect(h.location, '/staff/orders');
 
     // STAFF — нижняя панель; переключатель в виде полосы.
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Текущая точка'), findsOneWidget);
-    // Имя точки показывается и в hero, и в полосе — хотя бы в полосе.
-    expect(find.text('Демо Шаурма'), findsWidgets);
 
-    // Переходим в заказы точки (нижняя панель).
+    // С витрины переход в заказы через нижнюю панель.
+    h.router.go('/home');
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Заказы'));
     await tester.pumpAndSettle();
     expect(h.location, '/staff/orders');

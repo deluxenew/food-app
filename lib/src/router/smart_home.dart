@@ -42,18 +42,23 @@ class SmartHomeDecision {
       autoSelectSlug != null && autoSelectSlug!.isNotEmpty;
 }
 
-/// Домашний маршрут роли для уже выбранной точки:
-/// платформа → `/platform`, курьер → `/courier`, остальные → `/home`
-/// (ролевой шелл с адаптивной навигацией; зоны заказов/настроек — вкладки).
+/// Домашний маршрут роли по единому межклиентскому контракту
+/// (см. food/AGENTS.md «Контракт ролевых домов»):
+/// - SUPER_ADMIN → `/platform`;
+/// - COURIER → `/courier`;
+/// - STAFF → `/staff/orders` (заказы точки — основной экран сотрудника);
+/// - TENANT_OWNER / MANAGER / CUSTOMER → `/home` (витрина; у владельца/
+///   менеджера в шелле также настройки точки).
 String roleHomeRoute(UserRole role) {
   switch (role) {
     case UserRole.superAdmin:
       return '/platform';
     case UserRole.courier:
       return '/courier';
+    case UserRole.staff:
+      return '/staff/orders';
     case UserRole.tenantOwner:
     case UserRole.manager:
-    case UserRole.staff:
     case UserRole.customer:
       return '/home';
   }

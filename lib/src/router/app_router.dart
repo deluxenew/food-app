@@ -22,6 +22,7 @@ import '../features/tenant/presentation/screens/home_screen.dart';
 import '../features/tenant/presentation/screens/tenant_pick_screen.dart';
 import '../features/tenant/presentation/screens/tenant_settings_screen.dart';
 import 'app_shell.dart';
+import 'smart_home.dart';
 
 /// Маршруты с guard-редиректами по сессии/роли/тенанту.
 ///
@@ -45,7 +46,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           return '/courier';
         }
         if (tenantState.hasTenant) {
-          return '/home';
+          // Единый контракт домов: STAFF → /staff/orders, остальные → /home.
+          return roleHomeRoute(session.role);
         }
         return '/tenant-pick';
       }

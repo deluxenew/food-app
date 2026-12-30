@@ -187,7 +187,8 @@ void main() {
     // Авто-выбор мог завершиться на дополнительном кадре.
     await tester.pumpAndSettle();
 
-    expect(h.location, '/home');
+    // Контракт домов: STAFF после авто-выбора точки попадает в заказы.
+    expect(h.location, '/staff/orders');
     final infoRequest = h.adapter.requests.lastWhere(
       (r) => r.uri.path.endsWith('/tenant/info'),
     );

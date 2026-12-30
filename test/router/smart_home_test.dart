@@ -32,18 +32,15 @@ const TenantMembership _t2 =
     TenantMembership(tenantId: 't2', slug: 'costroma-grill', name: 'Costroma Grill');
 
 void main() {
-  group('roleHomeRoute', () {
-    test('платформа → /platform, курьер → /courier, тенантные роли → /home', () {
+  group('roleHomeRoute — единый контракт домов', () {
+    test('точные дома всех 6 ролей', () {
       expect(roleHomeRoute(UserRole.superAdmin), '/platform');
+      expect(roleHomeRoute(UserRole.tenantOwner), '/home');
+      expect(roleHomeRoute(UserRole.manager), '/home');
+      // STAFF: дом — заказы точки, а не витрина.
+      expect(roleHomeRoute(UserRole.staff), '/staff/orders');
       expect(roleHomeRoute(UserRole.courier), '/courier');
-      for (final role in <UserRole>[
-        UserRole.tenantOwner,
-        UserRole.manager,
-        UserRole.staff,
-        UserRole.customer,
-      ]) {
-        expect(roleHomeRoute(role), '/home');
-      }
+      expect(roleHomeRoute(UserRole.customer), '/home');
     });
   });
 
@@ -79,23 +76,23 @@ void main() {
 
     for (final role in tenantRoles) {
       group(role.apiValue, () {
-        test('точка уже выбрана → /home без запроса списка', () {
+        test('точка уже выбрана → дом роли без запроса списка', () {
           final d = resolveSmartHome(
             session: _session(role, tenantSlug: 'demo-shaurma'),
             tenants: const <TenantMembership>[],
             hasSelectedTenant: true,
           );
-          expect(d.route, '/home');
+          expect(d.route, roleHomeRoute(role));
           expect(d.shouldAutoSelect, isFalse);
         });
 
-        test('одна доступная точка → авто-выбор её слага и /home', () {
+        test('одна доступная точка → авто-выбор её слага и дом роли', () {
           final d = resolveSmartHome(
             session: _session(role),
             tenants: const <TenantMembership>[_t1],
             hasSelectedTenant: false,
           );
-          expect(d.route, '/home');
+          expect(d.route, roleHomeRoute(role));
           expect(d.shouldAutoSelect, isTrue);
           expect(d.autoSelectSlug, 'demo-shaurma');
         });
