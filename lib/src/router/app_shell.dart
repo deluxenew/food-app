@@ -11,9 +11,19 @@ import '../features/auth/presentation/session_controller.dart';
 import '../features/cart/presentation/cart_controller.dart';
 import '../features/tenant/presentation/tenant_controller.dart';
 import 'offline_banner.dart';
+import 'role_navigation.dart';
 
-/// Оболочка витрины: AppBar (название точки + вход персонала) и нижняя
-/// навигация Меню/Корзина/Профиль с бейджем корзины.
+/// Ролевая оболочка приложения: элементы навигации рендерятся из роли
+/// сессии (`shellNavItems`), а не захардкожены. Зоны staff/orders,
+/// tenant/settings, platform и courier включены в шелл как маршруты
+/// (`app_router.dart`), поэтому у персонала на «Главной» есть явный путь
+/// в заказы точки.
+///
+/// Адаптив: 3–5 элементов → нижняя панель; 1–2 или более 5 → боковой
+/// рельс (`useRailNavigation`). AppBar шелла (логотип + название точки)
+/// только на вкладках витрины, кроме «Главной»: там брендинг живёт в
+/// hero-экране, а экраны зон имеют собственные AppBar'ы (заголовок +
+/// действия) — шелл их не дублирует.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.child, super.key});
 
@@ -24,8 +34,6 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  static const List<String> _tabs = <String>['/home', '/menu', '/cart', '/profile'];
-
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   bool _offline = false;
 
@@ -52,90 +60,134 @@ class _AppShellState extends ConsumerState<AppShell> {
     final l10n = AppLocalizations.of(context);
     final location = GoRouterState.of(context).matchedLocation;
     final tenant = ref.watch(tenantControllerProvider).tenant;
-    final session = ref.watch(sessionControllerProvider);
     final cart = ref.watch(cartControllerProvider);
+    // Смена сессии/роли пересчитывает элементы: FoodApp слушает
+    // sessionControllerProvider и делает refresh роутера.
+    final items = shellNavItems(ref.watch(sessionControllerProvider));
+    final rail = useRailNavigation(items);
 
-    var index = 0;
-    if (location.startsWith('/menu')) {
-      index = 1;
-    } else if (location.startsWith('/cart')) {
-      index = 2;
-    } else if (location.startsWith('/profile')) {
-      index = 3;
-    }
+    // Индекс выбранного элемента по текущему маршруту. Для маршрутов
+    // шелла вне набора роли (например, /my-orders у персонала) в панели
+    // выбирается «Главная» (NavigationBar требует валидный индекс),
+    // в рельсе — ничего (selectedIndex допустимо null).
+    var selected = items.indexWhere(
+        (item) => location.startsWith(shellNavItemRoute(item)));
 
-    // На «Главной» AppBar скрыт: брендинг точки живёт в hero-экране;
-    // вход персонала (staff) доступен с других вкладок и из профиля.
+    // На «Главной» AppBar шелла скрыт (hero-брендинг точки). Зоны
+    // (заказы/настройки/платформа/курьер/мои заказы) имеют собственные
+    // AppBar'ы — шелл не добавляет свой, иначе двойная шапка.
     final isHome = location == '/home';
+    final hasShellAppBar = !isHome &&
+        (location.startsWith('/menu') ||
+            location.startsWith('/cart') ||
+            location.startsWith('/profile'));
+
+    final content = Column(
+      children: <Widget>[
+        if (_offline) OfflineBanner(message: l10n.offlineBanner),
+        Expanded(child: widget.child),
+      ],
+    );
+
     return Scaffold(
-      appBar: isHome ? null : AppBar(
-        // Логотип точки (если задан) — слева от названия на всех вкладках.
-        leading: tenant?.branding.logoUrl != null
-            ? Padding(
-                padding: const EdgeInsets.all(6),
-                child: ClipOval(
-                  child: CachedNetworkImage(
-                    imageUrl: tenant!.branding.logoUrl!,
-                    width: 36,
-                    height: 36,
-                    fit: BoxFit.cover,
-                    placeholder: (_, _) => const SizedBox(width: 36, height: 36),
-                    errorWidget: (_, _, _) =>
-                        const Icon(Icons.storefront, size: 28),
-                  ),
-                ),
-              )
-            : null,
-        title: Text(tenant?.name ?? l10n.appTitle),
-        actions: <Widget>[
-          if (session.isStaff)
-            IconButton(
-              icon: const Icon(Icons.receipt_long),
-              tooltip: l10n.staffEntryButton,
-              onPressed: () => context.push('/staff/orders'),
-            ),
-        ],
-      ),
+      appBar: hasShellAppBar
+          ? AppBar(
+              // Логотип точки (если задан) — слева от названия.
+              leading: tenant?.branding.logoUrl != null
+                  ? Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: ClipOval(
+                        child: CachedNetworkImage(
+                          imageUrl: tenant!.branding.logoUrl!,
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) =>
+                              const SizedBox(width: 36, height: 36),
+                          errorWidget: (_, _, _) =>
+                              const Icon(Icons.storefront, size: 28),
+                        ),
+                      ),
+                    )
+                  : null,
+              title: Text(tenant?.name ?? l10n.appTitle),
+            )
+          : null,
       body: SafeArea(
         // На «Главной» AppBar нет — экранируем статус-бар сами;
         // низ уже обработан Scaffold (NavigationBar — persistent footer).
         top: isHome,
         bottom: false,
-        child: Column(
-          children: <Widget>[
-            if (_offline) OfflineBanner(message: l10n.offlineBanner),
-            Expanded(child: widget.child),
-          ],
-        ),
+        // У Scaffold нет параметра navigationRail (Flutter 3.41): в режиме
+        // рельса навигация — боковая колонка тела, иначе обычный контент.
+        child: rail
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  NavigationRail(
+                    selectedIndex: selected < 0 ? null : selected,
+                    onDestinationSelected: (index) =>
+                        context.go(shellNavItemRoute(items[index])),
+                    labelType: NavigationRailLabelType.all,
+                    destinations: <NavigationRailDestination>[
+                      for (final item in items)
+                        NavigationRailDestination(
+                          icon: _navIcon(item, cart.itemCount),
+                          label: Text(_navLabel(l10n, item)),
+                        ),
+                    ],
+                  ),
+                  Expanded(child: content),
+                ],
+              )
+            : content,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (target) => context.go(_tabs[target]),
-        destinations: <Widget>[
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            label: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.restaurant_menu),
-            label: l10n.navMenu,
-          ),
-          NavigationDestination(
-            // Бейдж скрываем при пустой корзине: Badge.count иначе рисует «0».
-            icon: cart.itemCount > 0
-                ? Badge.count(
-                    count: cart.itemCount,
-                    child: const Icon(Icons.shopping_cart_outlined),
-                  )
-                : const Icon(Icons.shopping_cart_outlined),
-            label: l10n.navCart,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            label: l10n.navProfile,
-          ),
-        ],
-      ),
+      bottomNavigationBar: rail
+          ? null
+          : NavigationBar(
+              selectedIndex: selected < 0 ? 0 : selected,
+              onDestinationSelected: (index) =>
+                  context.go(shellNavItemRoute(items[index])),
+              destinations: <NavigationDestination>[
+                for (final item in items)
+                  NavigationDestination(
+                    icon: _navIcon(item, cart.itemCount),
+                    label: _navLabel(l10n, item),
+                  ),
+              ],
+            ),
     );
   }
+
+  /// Иконка элемента навигации. Бейдж скрываем при пустой корзине:
+  /// Badge.count иначе рисует «0».
+  Widget _navIcon(ShellNavItem item, int cartCount) => switch (item) {
+        ShellNavItem.home => const Icon(Icons.home_outlined),
+        ShellNavItem.menu => const Icon(Icons.restaurant_menu),
+        ShellNavItem.cart => cartCount > 0
+            ? Badge.count(
+                count: cartCount,
+                child: const Icon(Icons.shopping_cart_outlined),
+              )
+            : const Icon(Icons.shopping_cart_outlined),
+        ShellNavItem.myOrders => const Icon(Icons.history),
+        ShellNavItem.profile => const Icon(Icons.person_outline),
+        ShellNavItem.staffOrders => const Icon(Icons.receipt_long),
+        ShellNavItem.tenantSettings => const Icon(Icons.settings_outlined),
+        ShellNavItem.platform => const Icon(Icons.admin_panel_settings),
+        ShellNavItem.courier => const Icon(Icons.delivery_dining),
+      };
+
+  /// Подпись элемента навигации (ARB — локализованы).
+  String _navLabel(AppLocalizations l10n, ShellNavItem item) => switch (item) {
+        ShellNavItem.home => l10n.navHome,
+        ShellNavItem.menu => l10n.navMenu,
+        ShellNavItem.cart => l10n.navCart,
+        ShellNavItem.myOrders => l10n.navMyOrders,
+        ShellNavItem.profile => l10n.navProfile,
+        ShellNavItem.staffOrders => l10n.navStaffOrders,
+        ShellNavItem.tenantSettings => l10n.navTenantSettings,
+        ShellNavItem.platform => l10n.navPlatform,
+        ShellNavItem.courier => l10n.navCourier,
+      };
 }

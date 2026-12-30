@@ -127,17 +127,32 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const CustomerRegisterScreen(),
       ),
       GoRoute(path: '/tenant-pick', builder: (_, _) => const TenantPickScreen()),
+      // Шелл ролевой навигации: витрина + зоны ролей (staff/orders,
+      // tenant/settings, platform, courier) + мои заказы. Guard-редиректы
+      // ниже не зависят от вложенности маршрутов.
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),
         routes: <RouteBase>[
           GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           GoRoute(path: '/menu', builder: (_, _) => const MenuScreen()),
           GoRoute(path: '/cart', builder: (_, _) => const CartScreen()),
+          GoRoute(path: '/my-orders', builder: (_, _) => const MyOrdersScreen()),
           GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+          GoRoute(
+              path: '/staff/orders',
+              builder: (_, _) => const StaffOrdersScreen()),
+          GoRoute(
+            path: '/tenant/settings',
+            builder: (_, _) => const TenantSettingsScreen(),
+          ),
+          GoRoute(
+            path: '/platform',
+            builder: (_, _) => const PlatformUnavailableScreen(),
+          ),
+          GoRoute(path: '/courier', builder: (_, _) => const CourierScreen()),
         ],
       ),
       GoRoute(path: '/checkout', builder: (_, _) => const CheckoutScreen()),
-      GoRoute(path: '/my-orders', builder: (_, _) => const MyOrdersScreen()),
       GoRoute(
         path: '/track/:orderId',
         builder: (context, state) => OrderTrackScreen(
@@ -146,16 +161,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           guestToken: state.uri.queryParameters['token'],
         ),
       ),
-      GoRoute(path: '/staff/orders', builder: (_, _) => const StaffOrdersScreen()),
-      GoRoute(
-        path: '/tenant/settings',
-        builder: (_, _) => const TenantSettingsScreen(),
-      ),
-      GoRoute(
-        path: '/platform',
-        builder: (_, _) => const PlatformUnavailableScreen(),
-      ),
-      GoRoute(path: '/courier', builder: (_, _) => const CourierScreen()),
     ],
   );
 });

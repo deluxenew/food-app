@@ -24,6 +24,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navProfile => 'Профиль';
 
   @override
+  String get navMyOrders => 'Мои заказы';
+
+  @override
+  String get navStaffOrders => 'Заказы';
+
+  @override
+  String get navTenantSettings => 'Настройки';
+
+  @override
+  String get navPlatform => 'Платформа';
+
+  @override
+  String get navCourier => 'Курьер';
+
+  @override
   String get loadingLabel => 'Загрузка…';
 
   @override
@@ -534,9 +549,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get myOrdersSavedHint => 'Заказы сохраняются на этом устройстве';
-
-  @override
-  String get staffEntryButton => 'Заказы точки';
 
   @override
   String get platformEntryButton => 'Панель платформы';

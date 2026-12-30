@@ -124,6 +124,36 @@ abstract class AppLocalizations {
   /// **'Профиль'**
   String get navProfile;
 
+  /// No description provided for @navMyOrders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои заказы'**
+  String get navMyOrders;
+
+  /// No description provided for @navStaffOrders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заказы'**
+  String get navStaffOrders;
+
+  /// No description provided for @navTenantSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get navTenantSettings;
+
+  /// No description provided for @navPlatform.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платформа'**
+  String get navPlatform;
+
+  /// No description provided for @navCourier.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курьер'**
+  String get navCourier;
+
   /// No description provided for @loadingLabel.
   ///
   /// In ru, this message translates to:
@@ -1083,12 +1113,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Заказы сохраняются на этом устройстве'**
   String get myOrdersSavedHint;
-
-  /// No description provided for @staffEntryButton.
-  ///
-  /// In ru, this message translates to:
-  /// **'Заказы точки'**
-  String get staffEntryButton;
 
   /// No description provided for @platformEntryButton.
   ///

@@ -127,7 +127,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PlatformUnavailableScreen), findsOneWidget);
-    expect(find.text('Платформа'), findsOneWidget);
+    // Заголовок AppBar зоны + подпись элемента рельса ролевого шелла.
+    expect(find.text('Платформа'), findsNWidgets(2));
     expect(find.byIcon(Icons.computer), findsOneWidget);
     expect(find.textContaining('доступна только в браузере'), findsOneWidget);
     expect(find.text('Открыть в браузере'), findsOneWidget);
