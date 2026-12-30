@@ -26,11 +26,15 @@ class AppConfig {
 
   /// Базовый URL веб-клиента (Nuxt-фронт `frontend/`): экран платформы
   /// в приложении открывает `/platform/login` по этому базовому URL.
-  /// Dev-контур: http://localhost:3000 (`npm run dev` в frontend/).
-  /// Production-сборка обязана передать реальный домен.
+  ///
+  /// По умолчанию ПУСТО: dev-фолбэк `http://localhost:3000` применяет
+  /// `PlatformLaunchPolicy` только в debug/тестах. Release-сборка ОБЯЗАНА
+  /// передать реальный публичный домен через `--dart-define=PLATFORM_URL=...`
+  /// (иначе экран покажет сообщение о неверной конфигурации и не откроет
+  /// localhost). См. `features/platform/domain/platform_launch_policy.dart`.
   static const String platformUrl = String.fromEnvironment(
     'PLATFORM_URL',
-    defaultValue: 'http://localhost:3000',
+    defaultValue: '',
   );
 
   /// Таймаут сети (connect/receive).

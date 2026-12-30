@@ -80,7 +80,22 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:4000/api/v1
 | -------------------- | ------------------------------- | -------------------------------- |
 | `API_BASE_URL`       | `http://localhost:4000/api/v1`  | Базовый URL API (конверт `{data}`) |
 | `DEFAULT_TENANT_SLUG`| (пусто)                         | Подсказка slug на выборе точки   |
-| `PLATFORM_URL`       | `http://localhost:3000`         | Базовый URL веб-клиента; экран платформы открывает `/platform/login` (production — реальный домен) |
+| `PLATFORM_URL`       | (пусто; в debug — фолбэк `http://localhost:3000`) | Базовый URL веб-клиента; экран платформы открывает `/platform/login` |
+
+> **Release-сборка обязана передавать `PLATFORM_URL`** с реальным публичным
+> веб-доменом, например:
+>
+> ```bash
+> flutter build web --release \
+>   --dart-define=API_BASE_URL=https://api.example.com/api/v1 \
+>   --dart-define=PLATFORM_URL=https://food.example.com
+> ```
+>
+> Если в `kReleaseMode` `PLATFORM_URL` не задан или указывает на
+> `localhost`/`127.0.0.1`, экран платформы не пытается открыть ссылку и
+> показывает локализованное сообщение о неверной конфигурации
+> (`PlatformLaunchPolicy`). В debug/тестах незаданный URL фолбэкает на
+> `http://localhost:3000`.
 
 Dev-контур: бэкенд из `backend/` (`start.ps1`), сид-точки `demo-shaurma`,
 `costroma-grill`; демо-входы — в README бэкенда (секреты приложения не

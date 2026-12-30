@@ -565,6 +565,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get platformOpenBrowserButton => 'Открыть в браузере';
 
   @override
+  String get platformUrlInvalidError =>
+      'Платформа не настроена: при сборке release задайте PLATFORM_URL с реальным веб-доменом (сейчас URL не задан или указывает на localhost).';
+
+  @override
+  String get platformOpenFailedError =>
+      'Не удалось открыть страницу платформы в браузере. Проверьте, что браузер установлен, и попробуйте снова.';
+
+  @override
   String get quantityLabel => 'Количество';
 
   @override

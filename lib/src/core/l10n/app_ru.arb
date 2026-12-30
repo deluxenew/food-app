@@ -189,6 +189,8 @@
   "platformUnavailableTitle": "Платформа",
   "platformUnavailableMessage": "Панель платформы доступна только в браузере. Откройте её на сайте, чтобы управлять точками, подписками и аналитикой",
   "platformOpenBrowserButton": "Открыть в браузере",
+  "platformUrlInvalidError": "Платформа не настроена: при сборке release задайте PLATFORM_URL с реальным веб-доменом (сейчас URL не задан или указывает на localhost).",
+  "platformOpenFailedError": "Не удалось открыть страницу платформы в браузере. Проверьте, что браузер установлен, и попробуйте снова.",
 
   "quantityLabel": "Количество",
   "freeLabel": "Бесплатно",

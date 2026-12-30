@@ -1144,6 +1144,18 @@ abstract class AppLocalizations {
   /// **'Открыть в браузере'**
   String get platformOpenBrowserButton;
 
+  /// No description provided for @platformUrlInvalidError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платформа не настроена: при сборке release задайте PLATFORM_URL с реальным веб-доменом (сейчас URL не задан или указывает на localhost).'**
+  String get platformUrlInvalidError;
+
+  /// No description provided for @platformOpenFailedError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть страницу платформы в браузере. Проверьте, что браузер установлен, и попробуйте снова.'**
+  String get platformOpenFailedError;
+
   /// No description provided for @quantityLabel.
   ///
   /// In ru, this message translates to:
