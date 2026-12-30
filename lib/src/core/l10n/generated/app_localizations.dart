@@ -520,6 +520,60 @@ abstract class AppLocalizations {
   /// **'Переключить точку без выхода из аккаунта'**
   String get tenantSwitcherHint;
 
+  /// No description provided for @guestTenantPickTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите точку общепита'**
+  String get guestTenantPickTitle;
+
+  /// No description provided for @guestSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название, адрес или слаг'**
+  String get guestSearchHint;
+
+  /// No description provided for @guestPopularTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Популярные точки'**
+  String get guestPopularTitle;
+
+  /// No description provided for @guestSearchResultsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результаты поиска'**
+  String get guestSearchResultsTitle;
+
+  /// No description provided for @guestSearchEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get guestSearchEmptyTitle;
+
+  /// No description provided for @guestSearchEmptyBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не нашли точку? Зарегистрируйте свою.'**
+  String get guestSearchEmptyBody;
+
+  /// No description provided for @guestRegisterShopButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарегистрировать точку'**
+  String get guestRegisterShopButton;
+
+  /// No description provided for @guestManualSlugTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввести слаг вручную'**
+  String get guestManualSlugTitle;
+
+  /// No description provided for @guestPopularEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Популярные точки появятся позже'**
+  String get guestPopularEmpty;
+
   /// No description provided for @homeTagline.
   ///
   /// In ru, this message translates to:

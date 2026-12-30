@@ -264,7 +264,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
-  testWidgets('ГОСТЬ: ручной ввод, список точек не запрашивается',
+  testWidgets('ГОСТЬ: ручной ввод слага открывает витрину; me/tenants не дёргается',
       (WidgetTester tester) async {
     final h = await _boot(
       tester,
@@ -273,14 +273,18 @@ void main() {
     );
 
     expect(h.location, '/tenant-pick');
-    expect(find.text('Выбор витрины'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Выберите точку общепита'), findsOneWidget);
+    // Поиск + поле ручного слага.
+    expect(find.byType(TextField), findsNWidgets(2));
     expect(
       h.adapter.requests.any((r) => r.uri.path.endsWith('/users/me/tenants')),
       isFalse,
     );
 
-    await tester.enterText(find.byType(TextField), 'demo-shaurma');
+    final slugField = find.byWidgetPredicate(
+      (w) => w is TextField && w.decoration?.labelText == 'Слаг точки',
+    );
+    await tester.enterText(slugField, 'demo-shaurma');
     await tester.tap(find.text('Открыть витрину'));
     await tester.pumpAndSettle();
     expect(h.location, '/home');

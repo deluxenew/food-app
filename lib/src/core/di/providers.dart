@@ -9,6 +9,7 @@ import '../../features/orders/data/order_tokens_store.dart';
 import '../../features/orders/data/orders_repository.dart';
 import '../../features/orders/data/saved_orders_store.dart';
 import '../../features/tenant/data/my_tenants_repository.dart';
+import '../../features/tenant/data/tenant_directory_repository.dart';
 import '../../features/tenant/data/tenant_repository.dart';
 import '../../features/tenant/data/tenant_settings_repository.dart';
 import '../network/api_client.dart';
@@ -60,6 +61,11 @@ final tenantRepositoryProvider = Provider<TenantRepository>((ref) {
 
 final myTenantsRepositoryProvider = Provider<MyTenantsRepository>((ref) {
   return MyTenantsRepository(ref.watch(apiClientProvider));
+});
+
+final tenantDirectoryRepositoryProvider =
+    Provider<TenantDirectoryRepository>((ref) {
+  return TenantDirectoryRepository(ref.watch(apiClientProvider));
 });
 
 final tenantSettingsRepositoryProvider = Provider<TenantSettingsRepository>((ref) {

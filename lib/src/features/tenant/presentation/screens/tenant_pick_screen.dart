@@ -7,6 +7,7 @@ import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../router/smart_home.dart';
 import '../../../auth/presentation/session_controller.dart';
 import '../../domain/tenant_membership.dart';
+import '../guest_tenant_directory_view.dart';
 import '../my_tenants_controller.dart';
 import '../tenant_controller.dart';
 import 'tenant_onboarding_view.dart';
@@ -103,6 +104,9 @@ class _TenantPickScreenState extends ConsumerState<TenantPickScreen> {
       tenants: myTenants.tenants,
     );
     final isOwnerOnboarding = mode == TenantPickMode.onboarding;
+    // Гость получает богатый каталог (поиск/популярные); логику
+    // авторизованных ролей ниже не меняем.
+    final isGuest = !session.isAuthenticated;
 
     // Одна доступная точка — выбираем автоматически (один раз).
     ref.listen<MyTenantsState>(myTenantsProvider, (previous, next) {
@@ -118,12 +122,16 @@ class _TenantPickScreenState extends ConsumerState<TenantPickScreen> {
 
     // AppBar остаётся хромом экрана выбора; онбординг-владельца
     // дублирует свой заголовок уже в теле (иконка + заголовок + текст).
-    final title = switch (mode) {
-      TenantPickMode.choose ||
-      TenantPickMode.onboarding =>
-        l10n.tenantPickChooseTitle,
-      TenantPickMode.empty || TenantPickMode.manual => l10n.tenantPickTitle,
-    };
+    final title = isGuest
+        ? l10n.guestTenantPickTitle
+        : switch (mode) {
+            TenantPickMode.choose ||
+            TenantPickMode.onboarding =>
+              l10n.tenantPickChooseTitle,
+            TenantPickMode.empty ||
+            TenantPickMode.manual =>
+              l10n.tenantPickTitle,
+          };
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
@@ -138,15 +146,17 @@ class _TenantPickScreenState extends ConsumerState<TenantPickScreen> {
                       padding: EdgeInsets.symmetric(vertical: 48),
                       child: Center(child: CircularProgressIndicator()),
                     )
-                  : isOwnerOnboarding && !_manualVisible
-                      ? TenantOnboardingView(
-                          isOwner: true,
-                          busy: myTenants.loading || tenantState.loading,
-                          onRetry: _retryMemberships,
-                          onManualSlug: () =>
-                              setState(() => _manualVisible = true),
-                        )
-                      : _PickForm(
+                  : isGuest
+                      ? GuestTenantDirectoryBody(onOpen: _open)
+                      : isOwnerOnboarding && !_manualVisible
+                          ? TenantOnboardingView(
+                              isOwner: true,
+                              busy: myTenants.loading || tenantState.loading,
+                              onRetry: _retryMemberships,
+                              onManualSlug: () =>
+                                  setState(() => _manualVisible = true),
+                            )
+                          : _PickForm(
                           l10n: l10n,
                           theme: theme,
                           tenantState: tenantState,

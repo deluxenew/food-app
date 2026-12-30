@@ -228,6 +228,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tenantSwitcherHint => 'Переключить точку без выхода из аккаунта';
 
   @override
+  String get guestTenantPickTitle => 'Выберите точку общепита';
+
+  @override
+  String get guestSearchHint => 'Название, адрес или слаг';
+
+  @override
+  String get guestPopularTitle => 'Популярные точки';
+
+  @override
+  String get guestSearchResultsTitle => 'Результаты поиска';
+
+  @override
+  String get guestSearchEmptyTitle => 'Ничего не найдено';
+
+  @override
+  String get guestSearchEmptyBody => 'Не нашли точку? Зарегистрируйте свою.';
+
+  @override
+  String get guestRegisterShopButton => 'Зарегистрировать точку';
+
+  @override
+  String get guestManualSlugTitle => 'Ввести слаг вручную';
+
+  @override
+  String get guestPopularEmpty => 'Популярные точки появятся позже';
+
+  @override
   String get homeTagline =>
       'Горячая шаурма, напитки и комбо — самовывоз или доставка.';
 

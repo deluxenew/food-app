@@ -304,7 +304,12 @@ void main() {
     // Гость без точки: guard ведёт на выбор витрины (вне шелла).
     expect(_location(router), '/tenant-pick');
 
-    await tester.enterText(find.byType(TextField).first, 'demo-shaurma');
+    // На экране гостя есть поиск и поле слага; вводим именно слаг по label.
+    final slugField = find.byWidgetPredicate(
+      (w) => w is TextField && w.decoration?.labelText == 'Слаг точки',
+    );
+    expect(slugField, findsOneWidget);
+    await tester.enterText(slugField, 'demo-shaurma');
     await tester.tap(find.text('Открыть витрину'));
     await tester.pumpAndSettle();
 
