@@ -474,14 +474,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get guestHint => 'Войдите, чтобы управлять заказами точки';
 
   @override
-  String get platformPlaceholderTitle => 'Платформа';
+  String get platformUnavailableTitle => 'Платформа';
 
   @override
-  String get placeholderMessage =>
-      'Раздел будет доступен в следующем обновлении приложения';
+  String get platformUnavailableMessage =>
+      'Панель платформы доступна только в браузере. Откройте её на сайте, чтобы управлять точками, подписками и аналитикой';
 
   @override
-  String get goToStoreButton => 'Открыть витрину';
+  String get platformOpenBrowserButton => 'Открыть в браузере';
 
   @override
   String get quantityLabel => 'Количество';

@@ -15,7 +15,7 @@ import '../features/orders/presentation/screens/checkout_screen.dart';
 import '../features/orders/presentation/screens/my_orders_screen.dart';
 import '../features/orders/presentation/screens/order_track_screen.dart';
 import '../features/orders/presentation/screens/staff_orders_screen.dart';
-import '../features/platform/presentation/screens/placeholder_screen.dart';
+import '../features/platform/presentation/screens/platform_unavailable_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
 import '../features/tenant/presentation/tenant_controller.dart';
 import '../features/tenant/presentation/screens/home_screen.dart';
@@ -151,7 +151,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/tenant/settings',
         builder: (_, _) => const TenantSettingsScreen(),
       ),
-      GoRoute(path: '/platform', builder: (_, _) => const PlaceholderScreen()),
+      GoRoute(
+        path: '/platform',
+        builder: (_, _) => const PlatformUnavailableScreen(),
+      ),
       GoRoute(path: '/courier', builder: (_, _) => const CourierScreen()),
     ],
   );

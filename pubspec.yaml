@@ -26,6 +26,8 @@ dependencies:
   shared_preferences: ^2.5.6
   # Offline-баннер витрины.
   connectivity_plus: ^7.3.2
+  # Открытие веб-клиента (платформа /platform/login) в браузере.
+  url_launcher: ^6.3.3
   # Формат денег и дат (ru).
   intl: any # версия привязана к flutter_localizations SDK (0.20.2)
   file_picker: ^13.6.3
@@ -34,6 +36,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Прямой импорт в тестах: подмена UrlLauncherPlatform (fake launcher).
+  url_launcher_platform_interface: ^2.3.2
 
 flutter:
   uses-material-design: true

@@ -160,9 +160,9 @@
   "themeDark": "Тёмная",
   "guestHint": "Войдите, чтобы управлять заказами точки",
 
-  "platformPlaceholderTitle": "Платформа",
-  "placeholderMessage": "Раздел будет доступен в следующем обновлении приложения",
-  "goToStoreButton": "Открыть витрину",
+  "platformUnavailableTitle": "Платформа",
+  "platformUnavailableMessage": "Панель платформы доступна только в браузере. Откройте её на сайте, чтобы управлять точками, подписками и аналитикой",
+  "platformOpenBrowserButton": "Открыть в браузере",
 
   "quantityLabel": "Количество",
   "freeLabel": "Бесплатно",

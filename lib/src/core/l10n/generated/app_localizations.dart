@@ -970,23 +970,23 @@ abstract class AppLocalizations {
   /// **'Войдите, чтобы управлять заказами точки'**
   String get guestHint;
 
-  /// No description provided for @platformPlaceholderTitle.
+  /// No description provided for @platformUnavailableTitle.
   ///
   /// In ru, this message translates to:
   /// **'Платформа'**
-  String get platformPlaceholderTitle;
+  String get platformUnavailableTitle;
 
-  /// No description provided for @placeholderMessage.
+  /// No description provided for @platformUnavailableMessage.
   ///
   /// In ru, this message translates to:
-  /// **'Раздел будет доступен в следующем обновлении приложения'**
-  String get placeholderMessage;
+  /// **'Панель платформы доступна только в браузере. Откройте её на сайте, чтобы управлять точками, подписками и аналитикой'**
+  String get platformUnavailableMessage;
 
-  /// No description provided for @goToStoreButton.
+  /// No description provided for @platformOpenBrowserButton.
   ///
   /// In ru, this message translates to:
-  /// **'Открыть витрину'**
-  String get goToStoreButton;
+  /// **'Открыть в браузере'**
+  String get platformOpenBrowserButton;
 
   /// No description provided for @quantityLabel.
   ///

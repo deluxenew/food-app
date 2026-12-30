@@ -24,6 +24,15 @@ class AppConfig {
     defaultValue: '',
   );
 
+  /// Базовый URL веб-клиента (Nuxt-фронт `frontend/`): экран платформы
+  /// в приложении открывает `/platform/login` по этому базовому URL.
+  /// Dev-контур: http://localhost:3000 (`npm run dev` в frontend/).
+  /// Production-сборка обязана передать реальный домен.
+  static const String platformUrl = String.fromEnvironment(
+    'PLATFORM_URL',
+    defaultValue: 'http://localhost:3000',
+  );
+
   /// Таймаут сети (connect/receive).
   static const Duration requestTimeout = Duration(seconds: 15);
 }
