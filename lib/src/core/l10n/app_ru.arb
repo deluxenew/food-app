@@ -114,6 +114,7 @@
   "checkoutNoteLabel": "Комментарий к заказу",
   "placeOrderButton": "Подтвердить заказ",
   "requiredFieldsError": "Заполните обязательные поля",
+  "phoneFormatError": "Телефон: 10–15 цифр, например +79001234567",
   "orderPlacedTitle": "Заказ оформлен",
   "orderPlacedMessage": "Заказ №{number} принят. Готовность подтвердит точка.",
   "trackOrderButton": "Отслеживать заказ",

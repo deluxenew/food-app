@@ -345,6 +345,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get requiredFieldsError => 'Заполните обязательные поля';
 
   @override
+  String get phoneFormatError => 'Телефон: 10–15 цифр, например +79001234567';
+
+  @override
   String get orderPlacedTitle => 'Заказ оформлен';
 
   @override

@@ -724,6 +724,12 @@ abstract class AppLocalizations {
   /// **'Заполните обязательные поля'**
   String get requiredFieldsError;
 
+  /// No description provided for @phoneFormatError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Телефон: 10–15 цифр, например +79001234567'**
+  String get phoneFormatError;
+
   /// No description provided for @orderPlacedTitle.
   ///
   /// In ru, this message translates to:

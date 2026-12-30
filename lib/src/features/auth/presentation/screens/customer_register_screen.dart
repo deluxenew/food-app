@@ -57,8 +57,14 @@ class _CustomerRegisterScreenState extends ConsumerState<CustomerRegisterScreen>
     if (tenantSlug.isEmpty ||
         name.isEmpty ||
         email.isEmpty ||
+        phone.isEmpty ||
         password.length < 8) {
       setState(() => _error = l10n.requiredFieldsError);
+      return;
+    }
+    // Backend требует телефон: ^\+?[0-9]{10,15}$ (customerRegisterSchema).
+    if (!RegExp(r'^\+?[0-9]{10,15}$').hasMatch(phone)) {
+      setState(() => _error = l10n.phoneFormatError);
       return;
     }
 
@@ -70,7 +76,7 @@ class _CustomerRegisterScreenState extends ConsumerState<CustomerRegisterScreen>
       await ref.read(sessionControllerProvider.notifier).registerCustomer(
             name: name,
             email: email,
-            phone: phone.isEmpty ? null : phone,
+            phone: phone,
             password: password,
             tenantSlug: tenantSlug,
           );
