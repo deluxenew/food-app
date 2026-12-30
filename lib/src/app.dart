@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'core/di/providers.dart';
 import 'core/l10n/generated/app_localizations.dart';
@@ -7,8 +8,10 @@ import 'core/presentation/theme_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/domain/role_login_routes.dart';
 import 'features/auth/presentation/session_controller.dart';
+import 'features/tenant/presentation/my_tenants_controller.dart';
 import 'features/tenant/presentation/tenant_controller.dart';
 import 'router/app_router.dart';
+import 'router/smart_home.dart';
 
 /// Корень приложения: тема (брендинг точки + режим), локализация ru,
 /// маршрутизация; bootstrap сессии и навешивание onSessionExpired.
@@ -59,7 +62,7 @@ class _FoodAppState extends ConsumerState<FoodApp> {
           await ref.read(tenantControllerProvider.notifier).restoreFor(slug);
         }
       }
-      _routeAfterAuth(next);
+      await _routeAfterAuth(next);
     });
     ref.listen<TenantState>(tenantControllerProvider, (_, _) {
       ref.read(routerProvider).refresh();
@@ -87,38 +90,67 @@ class _FoodAppState extends ConsumerState<FoodApp> {
     );
   }
 
-  /// Авторизовались, стоя на экране входа → ведём в зону роли.
+  /// Авторизовались, стоя на экране входа → ведём в умный дом роли.
   ///
   /// Guard-редирект не пересчитывается для push-маршрутов при refresh():
   /// go_router пересчитывает его по базовому маршруту стека, а не по
   /// открытому экрану входа (экран входа открывается через context.push).
   /// Поэтому навигация явная (go) — она заменяет стек и не оставляет
   /// тупика на экране входа. Регистрация ведёт себя сама (go('/home')).
-  void _routeAfterAuth(AuthState session) {
+  Future<void> _routeAfterAuth(AuthState session) async {
     final router = ref.read(routerProvider);
     if (session.isAuthenticated) {
       final loc = router.routerDelegate.currentConfiguration.matches.last
           .matchedLocation;
       final isLoginRoute = loc == '/login' || roleLoginRoutes.containsKey(loc);
       if (isLoginRoute) {
-        router.go(_authHome(session));
+        await _navigateSmartHome(session, router);
         return;
       }
     }
     router.refresh();
   }
 
-  /// Дом роли: платформа → курьер → витрина точки → выбор витрины.
-  String _authHome(AuthState session) {
+  /// Умный дом для tenant-less персонала:
+  /// 1. платформа/курьер — сразу в свою зону (им не нужна TenantInfo);
+  /// 2. точка уже выбрана — в ролевой шелл (`/home`);
+  /// 3. иначе подтягиваем доступные точки (`GET /users/me/tenants`
+  ///    с фолбэком на `tenantSlug` сессии): одна → авто-выбор и `/home`;
+  ///    несколько/ноль → `/tenant-pick` (экран сам покажет список,
+  ///    онбординг владельца или пустое состояние).
+  Future<void> _navigateSmartHome(AuthState session, GoRouter router) async {
     if (session.isPlatformAdmin) {
-      return '/platform';
+      router.go('/platform');
+      return;
     }
     if (session.isCourier) {
-      return '/courier';
+      router.go('/courier');
+      return;
     }
     if (ref.read(tenantControllerProvider).hasTenant) {
-      return '/home';
+      router.go('/home');
+      return;
     }
-    return '/tenant-pick';
+
+    final tenants =
+        await ref.read(myTenantsProvider.notifier).load();
+    final decision = resolveSmartHome(
+      session: session,
+      tenants: tenants,
+      hasSelectedTenant: false,
+    );
+
+    final slug = decision.autoSelectSlug;
+    if (slug != null) {
+      try {
+        // Выбираем точку ДО навигации: guard не пустит на /home без
+        // TenantInfo (иначе гонка редиректа в /tenant-pick).
+        await ref.read(tenantControllerProvider.notifier).selectBySlug(slug);
+      } catch (_) {
+        router.go('/tenant-pick');
+        return;
+      }
+    }
+    router.go(decision.route);
   }
 }

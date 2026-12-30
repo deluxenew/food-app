@@ -8,6 +8,7 @@ import '../../features/menu/data/menu_repository.dart';
 import '../../features/orders/data/order_tokens_store.dart';
 import '../../features/orders/data/orders_repository.dart';
 import '../../features/orders/data/saved_orders_store.dart';
+import '../../features/tenant/data/my_tenants_repository.dart';
 import '../../features/tenant/data/tenant_repository.dart';
 import '../../features/tenant/data/tenant_settings_repository.dart';
 import '../network/api_client.dart';
@@ -55,6 +56,10 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 
 final tenantRepositoryProvider = Provider<TenantRepository>((ref) {
   return TenantRepository(ref.watch(apiClientProvider));
+});
+
+final myTenantsRepositoryProvider = Provider<MyTenantsRepository>((ref) {
+  return MyTenantsRepository(ref.watch(apiClientProvider));
 });
 
 final tenantSettingsRepositoryProvider = Provider<TenantSettingsRepository>((ref) {

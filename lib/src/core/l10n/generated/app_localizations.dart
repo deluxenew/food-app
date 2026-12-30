@@ -454,6 +454,54 @@ abstract class AppLocalizations {
   /// **'Сменить точку'**
   String get changeTenantButton;
 
+  /// No description provided for @tenantPickChooseTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите точку'**
+  String get tenantPickChooseTitle;
+
+  /// No description provided for @tenantPickAccessibleTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступные точки'**
+  String get tenantPickAccessibleTitle;
+
+  /// No description provided for @tenantPickAccessibleSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вам доступны следующие точки — выберите одну'**
+  String get tenantPickAccessibleSubtitle;
+
+  /// No description provided for @tenantOnboardingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'У вас пока нет точки'**
+  String get tenantOnboardingTitle;
+
+  /// No description provided for @tenantOnboardingOwnerBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт владельца не привязан к точке. Создайте точку при регистрации владельца или обратитесь к администратору платформы.'**
+  String get tenantOnboardingOwnerBody;
+
+  /// No description provided for @tenantOnboardingStaffBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'За аккаунтом не закреплена ни одна точка. Обратитесь к администратору вашей точки или введите её слаг вручную.'**
+  String get tenantOnboardingStaffBody;
+
+  /// No description provided for @tenantOnboardingRetryButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить список'**
+  String get tenantOnboardingRetryButton;
+
+  /// No description provided for @tenantOnboardingManualButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ввести слаг точки'**
+  String get tenantOnboardingManualButton;
+
   /// No description provided for @homeTagline.
   ///
   /// In ru, this message translates to:

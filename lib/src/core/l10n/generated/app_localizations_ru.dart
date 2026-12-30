@@ -192,6 +192,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get changeTenantButton => 'Сменить точку';
 
   @override
+  String get tenantPickChooseTitle => 'Выберите точку';
+
+  @override
+  String get tenantPickAccessibleTitle => 'Доступные точки';
+
+  @override
+  String get tenantPickAccessibleSubtitle =>
+      'Вам доступны следующие точки — выберите одну';
+
+  @override
+  String get tenantOnboardingTitle => 'У вас пока нет точки';
+
+  @override
+  String get tenantOnboardingOwnerBody =>
+      'Аккаунт владельца не привязан к точке. Создайте точку при регистрации владельца или обратитесь к администратору платформы.';
+
+  @override
+  String get tenantOnboardingStaffBody =>
+      'За аккаунтом не закреплена ни одна точка. Обратитесь к администратору вашей точки или введите её слаг вручную.';
+
+  @override
+  String get tenantOnboardingRetryButton => 'Обновить список';
+
+  @override
+  String get tenantOnboardingManualButton => 'Ввести слаг точки';
+
+  @override
   String get homeTagline =>
       'Горячая шаурма, напитки и комбо — самовывоз или доставка.';
 
