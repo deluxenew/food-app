@@ -219,6 +219,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tenantOnboardingManualButton => 'Ввести слаг точки';
 
   @override
+  String get currentTenantLabel => 'Текущая точка';
+
+  @override
+  String get allTenantsButton => 'Все точки';
+
+  @override
+  String get tenantSwitcherHint => 'Переключить точку без выхода из аккаунта';
+
+  @override
   String get homeTagline =>
       'Горячая шаурма, напитки и комбо — самовывоз или доставка.';
 

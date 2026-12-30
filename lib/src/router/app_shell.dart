@@ -9,9 +9,12 @@ import 'package:go_router/go_router.dart';
 import '../core/l10n/generated/app_localizations.dart';
 import '../features/auth/presentation/session_controller.dart';
 import '../features/cart/presentation/cart_controller.dart';
+import '../features/tenant/presentation/my_tenants_controller.dart';
 import '../features/tenant/presentation/tenant_controller.dart';
+import '../features/tenant/presentation/tenant_switcher.dart';
 import 'offline_banner.dart';
 import 'role_navigation.dart';
+import 'smart_home.dart';
 
 /// Ролевая оболочка приложения: элементы навигации рендерятся из роли
 /// сессии (`shellNavItems`), а не захардкожены. Зоны staff/orders,
@@ -47,6 +50,18 @@ class _AppShellState extends ConsumerState<AppShell> {
         setState(() => _offline = offline);
       }
     });
+    // Список доступных точек нужен шеллу для переключателя (только роли
+    // с потенциально несколькими точками); гость/курьер/клиент не грузят.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final session = ref.read(sessionControllerProvider);
+      if (session.isAuthenticated &&
+          isTenantSwitcherRole(session.role)) {
+        ref.read(myTenantsProvider.notifier).load();
+      }
+    });
   }
 
   @override
@@ -59,12 +74,20 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final location = GoRouterState.of(context).matchedLocation;
-    final tenant = ref.watch(tenantControllerProvider).tenant;
+    final tenantState = ref.watch(tenantControllerProvider);
+    final tenant = tenantState.tenant;
     final cart = ref.watch(cartControllerProvider);
+    final session = ref.watch(sessionControllerProvider);
     // Смена сессии/роли пересчитывает элементы: FoodApp слушает
     // sessionControllerProvider и делает refresh роутера.
-    final items = shellNavItems(ref.watch(sessionControllerProvider));
+    final items = shellNavItems(session);
     final rail = useRailNavigation(items);
+    // Переключатель точек — только ролям с >1 доступной точкой.
+    final accessibleTenants = ref.watch(myTenantsProvider).tenants;
+    final showTenantSwitcher = canSwitchTenants(
+      session: session,
+      accessibleTenantCount: accessibleTenants.length,
+    );
 
     // Индекс выбранного элемента по текущему маршруту. Для маршрутов
     // шелла вне набора роли (например, /my-orders у персонала) в панели
@@ -85,7 +108,17 @@ class _AppShellState extends ConsumerState<AppShell> {
     final content = Column(
       children: <Widget>[
         if (_offline) OfflineBanner(message: l10n.offlineBanner),
-        Expanded(child: widget.child),
+        // Ключ по точке: при переключении тенанта текущий экран зоны
+        // пересоздаётся и перезапрашивает данные уже под новую точку,
+        // хотя маршрут (зона роли) сохраняется.
+        Expanded(
+          child: KeyedSubtree(
+            key: ValueKey<String>(
+              'tenant-scope:${tenant?.id ?? tenant?.slug ?? 'none'}',
+            ),
+            child: widget.child,
+          ),
+        ),
       ],
     );
 
@@ -124,18 +157,29 @@ class _AppShellState extends ConsumerState<AppShell> {
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  NavigationRail(
-                    selectedIndex: selected < 0 ? null : selected,
-                    onDestinationSelected: (index) =>
-                        context.go(shellNavItemRoute(items[index])),
-                    labelType: NavigationRailLabelType.all,
-                    destinations: <NavigationRailDestination>[
-                      for (final item in items)
-                        NavigationRailDestination(
-                          icon: _navIcon(item, cart.itemCount),
-                          label: Text(_navLabel(l10n, item)),
-                        ),
-                    ],
+                  // Отдельный SafeArea для рельса: на зонах верхний
+                  // SafeArea шелла выключен (свой AppBar у зоны), поэтому
+                  // кнопка переключателя не уходит под статус-бар.
+                  SafeArea(
+                    top: true,
+                    bottom: false,
+                    right: false,
+                    child: NavigationRail(
+                      selectedIndex: selected < 0 ? null : selected,
+                      onDestinationSelected: (index) =>
+                          context.go(shellNavItemRoute(items[index])),
+                      labelType: NavigationRailLabelType.all,
+                      leading: showTenantSwitcher
+                          ? const TenantSwitcherRailAction()
+                          : null,
+                      destinations: <NavigationRailDestination>[
+                        for (final item in items)
+                          NavigationRailDestination(
+                            icon: _navIcon(item, cart.itemCount),
+                            label: Text(_navLabel(l10n, item)),
+                          ),
+                      ],
+                    ),
                   ),
                   Expanded(child: content),
                 ],
@@ -144,16 +188,24 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
       bottomNavigationBar: rail
           ? null
-          : NavigationBar(
-              selectedIndex: selected < 0 ? 0 : selected,
-              onDestinationSelected: (index) =>
-                  context.go(shellNavItemRoute(items[index])),
-              destinations: <NavigationDestination>[
-                for (final item in items)
-                  NavigationDestination(
-                    icon: _navIcon(item, cart.itemCount),
-                    label: _navLabel(l10n, item),
-                  ),
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Полоса переключателя точек — только для STAFF с
+                // несколькими точками (для owner/manager — рельс).
+                if (showTenantSwitcher) const TenantSwitcherStrip(),
+                NavigationBar(
+                  selectedIndex: selected < 0 ? 0 : selected,
+                  onDestinationSelected: (index) =>
+                      context.go(shellNavItemRoute(items[index])),
+                  destinations: <NavigationDestination>[
+                    for (final item in items)
+                      NavigationDestination(
+                        icon: _navIcon(item, cart.itemCount),
+                        label: _navLabel(l10n, item),
+                      ),
+                  ],
+                ),
               ],
             ),
     );

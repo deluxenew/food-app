@@ -48,6 +48,12 @@ class TenantController extends StateNotifier<TenantState> {
   /// Загрузка и выбор точки по slug; ошибка — в state.error (rethrow для UI).
   Future<TenantInfo> selectBySlug(String slug) async {
     final trimmed = slug.trim();
+    // Интерсептор Dio проставляет X-Tenant-Slug из context.slug и
+    // перезаписывает per-request заголовок. При СМЕНЕ точки в контексте
+    // ещё старый слаг — поэтому обновляем контекст до запроса, иначе
+    // /tenant/info вернёт старую точку. При сбое откатываем контекст.
+    final previousSlug = context.slug;
+    context.slug = trimmed;
     state = TenantState(
       tenant: state.tenant,
       loading: true,
@@ -61,6 +67,7 @@ class TenantController extends StateNotifier<TenantState> {
       state = TenantState(tenant: info, recentSlugs: state.recentSlugs);
       return info;
     } catch (error) {
+      context.slug = previousSlug;
       state = TenantState(
         tenant: state.tenant,
         error: ApiError.from(error).message,

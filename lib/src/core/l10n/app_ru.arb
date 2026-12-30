@@ -72,6 +72,9 @@
   "tenantOnboardingStaffBody": "За аккаунтом не закреплена ни одна точка. Обратитесь к администратору вашей точки или введите её слаг вручную.",
   "tenantOnboardingRetryButton": "Обновить список",
   "tenantOnboardingManualButton": "Ввести слаг точки",
+  "currentTenantLabel": "Текущая точка",
+  "allTenantsButton": "Все точки",
+  "tenantSwitcherHint": "Переключить точку без выхода из аккаунта",
 
   "homeTagline": "Горячая шаурма, напитки и комбо — самовывоз или доставка.",
   "homeOpenBadge": "Открыто",

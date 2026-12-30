@@ -502,6 +502,24 @@ abstract class AppLocalizations {
   /// **'Ввести слаг точки'**
   String get tenantOnboardingManualButton;
 
+  /// No description provided for @currentTenantLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая точка'**
+  String get currentTenantLabel;
+
+  /// No description provided for @allTenantsButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все точки'**
+  String get allTenantsButton;
+
+  /// No description provided for @tenantSwitcherHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переключить точку без выхода из аккаунта'**
+  String get tenantSwitcherHint;
+
   /// No description provided for @homeTagline.
   ///
   /// In ru, this message translates to:

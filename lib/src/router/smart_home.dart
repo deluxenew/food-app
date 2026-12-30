@@ -59,6 +59,27 @@ String roleHomeRoute(UserRole role) {
   }
 }
 
+/// Роли, которым в шелле доступен быстрый переключатель точек.
+/// STAFF включён опционально: переключатель реально появляется только
+/// при нескольких доступных точках ([canSwitchTenants]), поэтому
+/// «STAFF без менеджера сетей» (одна точка) его не видит.
+bool isTenantSwitcherRole(UserRole role) =>
+    role == UserRole.tenantOwner ||
+    role == UserRole.manager ||
+    role == UserRole.staff;
+
+/// Показывать ли переключатель текущей точки в шелле:
+/// только авторизованным ролям из [isTenantSwitcherRole] и только если
+/// доступных точек больше одной. COURIER/CUSTOMER и роли с одной точкой
+/// (включая обычного STAFF) переключатель не получают.
+bool canSwitchTenants({
+  required AuthState session,
+  required int accessibleTenantCount,
+}) =>
+    session.isAuthenticated &&
+    isTenantSwitcherRole(session.role) &&
+    accessibleTenantCount > 1;
+
 /// Режим экрана выбора точки по сессии и списку доступных точек.
 /// Чистая функция — единый источник истины для решателя и UI.
 TenantPickMode tenantPickModeFor({
