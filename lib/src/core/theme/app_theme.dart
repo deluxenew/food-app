@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'smooth_page_transitions.dart';
+
 /// Material 3 + брендинг тенанта (primary/accent из `/tenant/info`).
 /// Seed-цвет схемы — primary тенанта; дефолты — токены web-фронта.
 class AppTheme {
@@ -20,6 +22,18 @@ class AppTheme {
         brightness: brightness,
       ),
       visualDensity: VisualDensity.adaptivePlatformDensity,
+      // Единые плавные переходы экранов на всех платформах; для Apple
+      // сохраняем нативный Cupertino (включая iOS edge-swipe).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: SmoothPageTransitionsBuilder(),
+          TargetPlatform.windows: SmoothPageTransitionsBuilder(),
+          TargetPlatform.linux: SmoothPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: SmoothPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
     );
   }
 
