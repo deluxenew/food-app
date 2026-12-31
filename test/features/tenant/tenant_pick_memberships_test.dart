@@ -275,12 +275,17 @@ void main() {
 
     expect(h.location, '/tenant-pick');
     expect(find.text('Выберите точку общепита'), findsOneWidget);
-    // Поиск + поле ручного слага.
-    expect(find.byType(TextField), findsNWidgets(2));
+    // Поле поиска видно сразу; поле ручного слага — внутри свернутого
+    // ExpansionTile и строится только после раскрытия.
+    expect(find.byType(TextField), findsOneWidget);
     expect(
       h.adapter.requests.any((r) => r.uri.path.endsWith('/users/me/tenants')),
       isFalse,
     );
+
+    // Ручной ввод слага свернут в ExpansionTile — раскрываем.
+    await tester.tap(find.text('Ввести слаг вручную'));
+    await tester.pumpAndSettle();
 
     final slugField = find.byWidgetPredicate(
       (w) => w is TextField && w.decoration?.labelText == 'Слаг точки',

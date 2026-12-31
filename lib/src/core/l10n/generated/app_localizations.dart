@@ -574,6 +574,36 @@ abstract class AppLocalizations {
   /// **'Популярные точки появятся позже'**
   String get guestPopularEmpty;
 
+  /// No description provided for @guestHeroTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вкусная шаурма рядом'**
+  String get guestHeroTitle;
+
+  /// No description provided for @guestHeroSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите точку — меню, цены и заказ откроются сразу'**
+  String get guestHeroSubtitle;
+
+  /// No description provided for @guestPopularBadge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Популярно'**
+  String get guestPopularBadge;
+
+  /// No description provided for @guestOrdersCount30d.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} заказов · 30 д'**
+  String guestOrdersCount30d(int count);
+
+  /// No description provided for @guestResultsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено точек: {count}'**
+  String guestResultsCount(int count);
+
   /// No description provided for @homeTagline.
   ///
   /// In ru, this message translates to:

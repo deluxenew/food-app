@@ -140,7 +140,9 @@ class _TenantPickScreenState extends ConsumerState<TenantPickScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
+              // Гостевой каталог — широкий (2 колонки карточек на desktop);
+              // формы авторизованных ролей остаются узкими.
+              constraints: BoxConstraints(maxWidth: isGuest ? 980 : 460),
               child: preparing
                   ? const Padding(
                       padding: EdgeInsets.symmetric(vertical: 48),

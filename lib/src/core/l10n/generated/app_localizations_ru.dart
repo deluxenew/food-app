@@ -255,6 +255,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get guestPopularEmpty => 'Популярные точки появятся позже';
 
   @override
+  String get guestHeroTitle => 'Вкусная шаурма рядом';
+
+  @override
+  String get guestHeroSubtitle =>
+      'Выберите точку — меню, цены и заказ откроются сразу';
+
+  @override
+  String get guestPopularBadge => 'Популярно';
+
+  @override
+  String guestOrdersCount30d(int count) {
+    return '$count заказов · 30 д';
+  }
+
+  @override
+  String guestResultsCount(int count) {
+    return 'Найдено точек: $count';
+  }
+
+  @override
   String get homeTagline =>
       'Горячая шаурма, напитки и комбо — самовывоз или доставка.';
 

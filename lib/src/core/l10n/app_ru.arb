@@ -84,6 +84,17 @@
   "guestRegisterShopButton": "Зарегистрировать точку",
   "guestManualSlugTitle": "Ввести слаг вручную",
   "guestPopularEmpty": "Популярные точки появятся позже",
+  "guestHeroTitle": "Вкусная шаурма рядом",
+  "guestHeroSubtitle": "Выберите точку — меню, цены и заказ откроются сразу",
+  "guestPopularBadge": "Популярно",
+  "guestOrdersCount30d": "{count} заказов · 30 д",
+  "@guestOrdersCount30d": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "guestResultsCount": "Найдено точек: {count}",
+  "@guestResultsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
 
   "homeTagline": "Горячая шаурма, напитки и комбо — самовывоз или доставка.",
   "homeOpenBadge": "Открыто",

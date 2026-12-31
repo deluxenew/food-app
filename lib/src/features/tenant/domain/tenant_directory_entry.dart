@@ -8,6 +8,7 @@ class TenantDirectoryEntry {
     required this.slug,
     required this.name,
     this.address,
+    this.logoUrl,
     this.ordersCount30d = 0,
     this.popular = false,
   });
@@ -18,6 +19,9 @@ class TenantDirectoryEntry {
 
   /// Публичный адрес точки (может отсутствовать).
   final String? address;
+
+  /// Логотип точки из tenant_settings (может отсутствовать).
+  final String? logoUrl;
 
   /// Заказы за последние 30 дней (сигнал популярности).
   final int ordersCount30d;
@@ -35,6 +39,7 @@ class TenantDirectoryEntry {
       slug: json['slug'] as String? ?? '',
       name: json['name'] as String? ?? '',
       address: json['address'] as String?,
+      logoUrl: json['logoUrl'] as String?,
       ordersCount30d: (json['ordersCount30d'] as num?)?.toInt() ?? 0,
       popular: json['popular'] as bool? ?? false,
     );

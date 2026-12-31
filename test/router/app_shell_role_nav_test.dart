@@ -309,6 +309,10 @@ void main() {
     // Гость без точки: guard ведёт на выбор витрины (вне шелла).
     expect(_location(router), '/tenant-pick');
 
+    // Ручной ввод слага убран в disclosure — раскрываем его.
+    await tester.tap(find.text('Ввести слаг вручную'));
+    await tester.pumpAndSettle();
+
     // На экране гостя есть поиск и поле слага; вводим именно слаг по label.
     final slugField = find.byWidgetPredicate(
       (w) => w is TextField && w.decoration?.labelText == 'Слаг точки',
