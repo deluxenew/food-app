@@ -45,6 +45,11 @@ class TenantController extends StateNotifier<TenantState> {
   static const String _recentKey = 'recent_tenants';
   static const int _recentLimit = 5;
 
+  /// Монотонный токен попытки выбора точки. Нужен для параллельных смен
+  /// (cold-start `restoreFor` и ручной переключатель): устаревшая попытка
+  /// не должна откатывать контекст/состояние поверх более новой.
+  int _selectionGeneration = 0;
+
   /// Загрузка и выбор точки по slug; ошибка — в state.error (rethrow для UI).
   Future<TenantInfo> selectBySlug(String slug) async {
     final trimmed = slug.trim();
@@ -52,6 +57,7 @@ class TenantController extends StateNotifier<TenantState> {
     // перезаписывает per-request заголовок. При СМЕНЕ точки в контексте
     // ещё старый слаг — поэтому обновляем контекст до запроса, иначе
     // /tenant/info вернёт старую точку. При сбое откатываем контекст.
+    final generation = ++_selectionGeneration;
     final previousSlug = context.slug;
     context.slug = trimmed;
     state = TenantState(
@@ -67,12 +73,17 @@ class TenantController extends StateNotifier<TenantState> {
       state = TenantState(tenant: info, recentSlugs: state.recentSlugs);
       return info;
     } catch (error) {
-      context.slug = previousSlug;
-      state = TenantState(
-        tenant: state.tenant,
-        error: ApiError.from(error).message,
-        recentSlugs: state.recentSlugs,
-      );
+      // Откат и ошибка глобального состояния — только для последней попытки:
+      // параллельная более новая смена уже владеет контекстом, а устаревший
+      // откат (например, cold-start restoreFor vs переключатель) её перетрёт.
+      if (generation == _selectionGeneration) {
+        context.slug = previousSlug;
+        state = TenantState(
+          tenant: state.tenant,
+          error: ApiError.from(error).message,
+          recentSlugs: state.recentSlugs,
+        );
+      }
       rethrow;
     }
   }
