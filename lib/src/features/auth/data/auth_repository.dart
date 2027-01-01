@@ -177,12 +177,21 @@ class AuthRepository {
     return user;
   }
 
-  /// POST /auth/logout — backend гасит refresh-семью (тело пустое,
-  /// CSRF-заголовок сквозной). Идемпотентен: чистим локально даже при
-  /// сетевой ошибке (зеркало web-поведения).
+  /// POST /auth/logout — backend гасит refresh-семью. T02: на нативных
+  /// платформах у dio нет cookie-jar, backend читает токен как
+  /// `readRefreshCookie(req) ?? dto.refreshToken` — поэтому refresh-токен
+  /// отправляется В ТЕЛЕ (на web cookie-jар браузера приоритетнее, тело
+  /// не мешает). Сессию чистим локально всегда: даже при сетевой ошибке
+  /// или отсутствии сессии (идемпотентно, зеркало web-поведения).
   Future<void> logout() async {
+    final refreshToken = session.refreshToken;
     try {
-      await api.dio.post('/auth/logout', data: <String, dynamic>{});
+      await api.dio.post(
+        '/auth/logout',
+        data: <String, dynamic>{
+          if (refreshToken != null && refreshToken.isNotEmpty) 'refreshToken': refreshToken,
+        },
+      );
     } finally {
       await session.clear();
     }
