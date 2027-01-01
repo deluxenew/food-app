@@ -898,6 +898,36 @@ abstract class AppLocalizations {
   /// **'Отслеживать заказ'**
   String get trackOrderButton;
 
+  /// No description provided for @promoCodeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Промокод'**
+  String get promoCodeLabel;
+
+  /// No description provided for @promoCodeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите код'**
+  String get promoCodeHint;
+
+  /// No description provided for @promoApplyButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Применить'**
+  String get promoApplyButton;
+
+  /// No description provided for @promoRemoveButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить промокод'**
+  String get promoRemoveButton;
+
+  /// No description provided for @promoAppliedLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Промокод {code}: −{discount}'**
+  String promoAppliedLine(String code, String discount);
+
   /// No description provided for @myOrdersTitle.
   ///
   /// In ru, this message translates to:

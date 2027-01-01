@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_app/src/core/network/api_client.dart';
+import 'package:food_app/src/core/network/api_error.dart';
 import 'package:food_app/src/core/network/tenant_context.dart';
 import 'package:food_app/src/core/storage/prefs_store.dart';
 import 'package:food_app/src/core/storage/secure_key_value_store.dart';
@@ -332,6 +333,126 @@ void main() {
       expect(adapter.requests.single.method, 'POST');
       expect(adapter.requests.single.uri.path, '/api/v1/tenant/orders/order-1/rating');
       expect(jsonDecode(adapter.bodies.single), <String, dynamic>{'stars': 5});
+    });
+  });
+
+  group('OrdersRepository.create — промокод', () {
+    test('promoCode передаётся в теле заказа', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 201,
+            body: <String, dynamic>{'data': _orderJson()},
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      await repo.create(
+        tenantSlug: 'demo-shaurma',
+        cart: Cart(tenantSlug: 'demo-shaurma', lines: <CartLine>[]),
+        params: const CheckoutParams(
+          channel: OrderChannel.pickup,
+          customerName: 'Гость',
+          customerPhone: '+79001234567',
+          promoCode: 'SALE10',
+        ),
+        idempotencyKey: 'key-promo',
+      );
+
+      final body = jsonDecode(adapter.bodies.single) as Map<String, dynamic>;
+      expect(body['promoCode'], 'SALE10');
+      expect(adapter.requests.single.headers['Idempotency-Key'], 'key-promo');
+    });
+
+    test('без промокода поле promoCode отсутствует в теле', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 201,
+            body: <String, dynamic>{'data': _orderJson()},
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      await repo.create(
+        tenantSlug: 'demo-shaurma',
+        cart: Cart(tenantSlug: 'demo-shaurma', lines: <CartLine>[]),
+        params: const CheckoutParams(
+          channel: OrderChannel.pickup,
+          customerName: 'Гость',
+          customerPhone: '+79001234567',
+        ),
+        idempotencyKey: 'key-no-promo',
+      );
+
+      final body = jsonDecode(adapter.bodies.single) as Map<String, dynamic>;
+      expect(body.containsKey('promoCode'), isFalse);
+    });
+  });
+
+  group('OrdersRepository.validatePromo', () {
+    test('POST validate: тело запроса и разбор скидки', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 200,
+            body: <String, dynamic>{
+              'data': <String, dynamic>{
+                'valid': true,
+                'code': 'SALE10',
+                'promotionId': 'promo-1',
+                'promoCodeId': 'code-1',
+                'type': 'PERCENT',
+                'discountKopecks': 1000,
+              },
+            },
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      final quote = await repo.validatePromo(
+        code: '  sale10  ',
+        subtotalKopecks: 10000,
+        deliveryFeeKopecks: 2000,
+      );
+
+      expect(quote.valid, isTrue);
+      expect(quote.code, 'SALE10');
+      expect(quote.promotionId, 'promo-1');
+      expect(quote.promoCodeId, 'code-1');
+      expect(quote.type, 'PERCENT');
+      expect(quote.discountKopecks, 1000);
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.uri.path, '/api/v1/tenant/promotions/validate');
+      expect(request.headers['X-Tenant-Slug'], 'demo-shaurma');
+      final body = jsonDecode(adapter.bodies.single) as Map<String, dynamic>;
+      // Trim на клиенте; upper-case и окончательный расчёт — на backend.
+      expect(body['code'], 'sale10');
+      expect(body['subtotalKopecks'], 10000);
+      expect(body['deliveryFeeKopecks'], 2000);
+    });
+
+    test('422: DioException с русским message конверта', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => const FakeResponse(
+            statusCode: 422,
+            body: <String, dynamic>{
+              'error': <String, dynamic>{
+                'code': 'VALIDATION_ERROR',
+                'message': 'Промокод недействителен',
+              },
+            },
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      try {
+        await repo.validatePromo(
+          code: 'BAD',
+          subtotalKopecks: 10000,
+          deliveryFeeKopecks: 0,
+        );
+        fail('validatePromo должен пробросить ошибку 422');
+      } on DioException catch (error) {
+        final apiError = ApiError.from(error);
+        expect(apiError.status, 422);
+        expect(apiError.message, 'Промокод недействителен');
+      }
     });
   });
 }

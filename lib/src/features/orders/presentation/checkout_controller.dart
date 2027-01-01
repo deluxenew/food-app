@@ -8,6 +8,33 @@ import '../data/orders_repository.dart';
 import '../data/saved_orders_store.dart';
 import '../domain/order.dart';
 
+/// Статус блока промокода в checkout.
+enum PromoStatus { idle, loading, applied, error }
+
+/// Состояние промокода: после успеха храним канонический код и скидку
+/// (копейки) для локальной оценки итога. Ошибка валидации (422) хранит
+/// русское сообщение backend для показа в блоке промокода.
+class PromoState {
+  const PromoState({
+    this.status = PromoStatus.idle,
+    this.appliedCode,
+    this.discountKopecks = 0,
+    this.errorMessage,
+  });
+
+  final PromoStatus status;
+
+  /// Канонический код из успешного ответа validate.
+  final String? appliedCode;
+  final int discountKopecks;
+  final String? errorMessage;
+
+  bool get isApplied =>
+      status == PromoStatus.applied &&
+      appliedCode != null &&
+      appliedCode!.isNotEmpty;
+}
+
 class CheckoutState {
   const CheckoutState({
     this.channel = OrderChannel.pickup,
@@ -18,6 +45,7 @@ class CheckoutState {
     this.submitting = false,
     this.error,
     this.placedOrder,
+    this.promo = const PromoState(),
   });
 
   final OrderChannel channel;
@@ -31,6 +59,9 @@ class CheckoutState {
   /// Заказ после успешного оформления (экран успеха → трекинг).
   final Order? placedOrder;
 
+  /// Промокод и локальная оценка скидки.
+  final PromoState promo;
+
   bool get canSubmit => !submitting;
 
   CheckoutState copyWith({
@@ -42,6 +73,7 @@ class CheckoutState {
     bool? submitting,
     String? error,
     Order? placedOrder,
+    PromoState? promo,
   }) {
     return CheckoutState(
       channel: channel ?? this.channel,
@@ -52,6 +84,7 @@ class CheckoutState {
       submitting: submitting ?? this.submitting,
       error: error,
       placedOrder: placedOrder ?? this.placedOrder,
+      promo: promo ?? this.promo,
     );
   }
 }
@@ -76,6 +109,53 @@ class CheckoutController extends StateNotifier<CheckoutState> {
   void setPhone(String value) => state = state.copyWith(phone: value);
   void setAddress(String value) => state = state.copyWith(address: value);
   void setNote(String value) => state = state.copyWith(note: value);
+
+  /// Проверка промокода через backend. Суммы — текущая оценка экрана
+  /// (подытог корзины и известная базовая плата за доставку); для заказа
+  /// backend пересчитает скидку сам. Ошибку 422 не пробрасываем в UI-эффект:
+  /// она лежит в [PromoState.errorMessage] и показывается прямо в блоке.
+  Future<void> applyPromo({
+    required String code,
+    required int subtotalKopecks,
+    required int deliveryFeeKopecks,
+  }) async {
+    final trimmed = code.trim();
+    if (trimmed.isEmpty || state.promo.status == PromoStatus.loading) {
+      return;
+    }
+    state = state.copyWith(
+      promo: const PromoState(status: PromoStatus.loading),
+    );
+    try {
+      final quote = await repository.validatePromo(
+        code: trimmed,
+        subtotalKopecks: subtotalKopecks,
+        deliveryFeeKopecks: deliveryFeeKopecks,
+      );
+      state = state.copyWith(
+        promo: PromoState(
+          status: PromoStatus.applied,
+          appliedCode: quote.code,
+          discountKopecks: quote.discountKopecks,
+        ),
+      );
+    } catch (error) {
+      state = state.copyWith(
+        promo: PromoState(
+          status: PromoStatus.error,
+          errorMessage: ApiError.from(error).message,
+        ),
+      );
+    }
+  }
+
+  /// Снять применённый промокод и вернуться к режиму ввода.
+  void removePromo() {
+    if (state.promo.status == PromoStatus.loading) {
+      return;
+    }
+    state = state.copyWith(promo: const PromoState());
+  }
 
   /// Обязательные поля: имя + телефон; при доставке — адрес.
   bool get fieldsValid {
@@ -104,6 +184,7 @@ class CheckoutController extends StateNotifier<CheckoutState> {
           customerPhone: state.phone.trim(),
           deliveryAddress: state.address.trim(),
           note: state.note.trim(),
+          promoCode: state.promo.appliedCode,
         ),
         idempotencyKey: key,
       );
@@ -116,7 +197,13 @@ class CheckoutController extends StateNotifier<CheckoutState> {
         guestToken: order.customerAccessToken,
       ));
       _idempotencyKey = null;
-      state = state.copyWith(submitting: false, placedOrder: order);
+      // Промокод уже использован в созданном заказе — сбрасываем блок,
+      // чтобы повторный вход в checkout не показывал устаревшую скидку.
+      state = state.copyWith(
+        submitting: false,
+        placedOrder: order,
+        promo: const PromoState(),
+      );
       return order;
     } catch (error) {
       state = state.copyWith(submitting: false, error: ApiError.from(error).message);

@@ -4,10 +4,12 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../../cart/domain/cart.dart';
 import '../domain/order.dart';
+import '../domain/promo_quote.dart';
 import 'order_tokens_store.dart';
 
-/// Параметры оформления (зеркало CheckoutRequest web; promoCode в публичный
-/// POST /orders backend не принимает — не отправляем).
+/// Параметры оформления (зеркало CheckoutRequest backend; [promoCode]
+/// опционален — backend повторно валидирует код и считает скидку в транзакции
+/// заказа).
 class CheckoutParams {
   const CheckoutParams({
     required this.channel,
@@ -15,6 +17,7 @@ class CheckoutParams {
     this.customerPhone,
     this.deliveryAddress,
     this.note,
+    this.promoCode,
   });
 
   final OrderChannel channel;
@@ -22,6 +25,9 @@ class CheckoutParams {
   final String? customerPhone;
   final String? deliveryAddress;
   final String? note;
+
+  /// Канонический (проверенный через validate) код промо; null — без промо.
+  final String? promoCode;
 }
 
 /// Paginated-результат списочных эндпоинтов (meta backend).
@@ -92,6 +98,8 @@ class OrdersRepository {
         'customerName': params.customerName,
       if (params.customerPhone != null && params.customerPhone!.isNotEmpty)
         'customerPhone': params.customerPhone,
+      if (params.promoCode != null && params.promoCode!.trim().isNotEmpty)
+        'promoCode': params.promoCode!.trim(),
     };
     final response = await api.dio.post(
       '/orders',
@@ -104,6 +112,27 @@ class OrdersRepository {
       await tokens.save(order.id, guestToken);
     }
     return order;
+  }
+
+  /// POST /tenant/promotions/validate — публичная проверка промокода в
+  /// checkout. Tenant идёт заголовком X-Tenant-Slug (интерцептор dio из
+  /// TenantContext). [subtotalKopecks]/[deliveryFeeKopecks] — текущая
+  /// оценка корзины; невалидный/истёкший/не по минимальной сумме код →
+  /// 422 с русским message в конверте ошибки (ApiError.from покажет его).
+  Future<PromoQuote> validatePromo({
+    required String code,
+    required int subtotalKopecks,
+    required int deliveryFeeKopecks,
+  }) async {
+    final response = await api.dio.post(
+      '/tenant/promotions/validate',
+      data: <String, dynamic>{
+        'code': code.trim(),
+        'subtotalKopecks': subtotalKopecks,
+        'deliveryFeeKopecks': deliveryFeeKopecks,
+      },
+    );
+    return PromoQuote.fromJson(api.unwrapObject(response));
   }
 
   /// GET /orders/:id — гость: ?token= (сохранённый или переданный);

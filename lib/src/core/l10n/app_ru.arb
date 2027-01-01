@@ -150,6 +150,18 @@
   "orderPlacedMessage": "Заказ №{number} принят. Готовность подтвердит точка.",
   "trackOrderButton": "Отслеживать заказ",
 
+  "promoCodeLabel": "Промокод",
+  "promoCodeHint": "Введите код",
+  "promoApplyButton": "Применить",
+  "promoRemoveButton": "Удалить промокод",
+  "promoAppliedLine": "Промокод {code}: −{discount}",
+  "@promoAppliedLine": {
+    "placeholders": {
+      "code": { "type": "String" },
+      "discount": { "type": "String" }
+    }
+  },
+
   "myOrdersTitle": "Мои заказы",
   "myOrdersEmpty": "Заказов пока нет",
   "myOrdersEmptyHint": "Оформленные заказы появятся здесь",

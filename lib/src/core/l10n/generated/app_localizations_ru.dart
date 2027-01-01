@@ -442,6 +442,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trackOrderButton => 'Отслеживать заказ';
 
   @override
+  String get promoCodeLabel => 'Промокод';
+
+  @override
+  String get promoCodeHint => 'Введите код';
+
+  @override
+  String get promoApplyButton => 'Применить';
+
+  @override
+  String get promoRemoveButton => 'Удалить промокод';
+
+  @override
+  String promoAppliedLine(String code, String discount) {
+    return 'Промокод $code: −$discount';
+  }
+
+  @override
   String get myOrdersTitle => 'Мои заказы';
 
   @override

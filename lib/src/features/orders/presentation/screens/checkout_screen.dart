@@ -9,6 +9,7 @@ import '../../../cart/presentation/cart_controller.dart';
 import '../../../tenant/presentation/tenant_controller.dart';
 import '../../domain/order.dart';
 import '../checkout_controller.dart';
+import '../widgets/promo_code_field.dart';
 
 /// Оформление: канал (самовывоз/доставка), контакты, адрес; Idempotency-Key
 /// одной попытки оформляется контроллером (ретрай не плодит дубли).
@@ -119,6 +120,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         tenant.minOrderKopecks > 0 &&
         cart.subtotalCents < tenant.minOrderKopecks;
 
+    // Локальная оценка доставки для запроса валидации промокода и показа
+    // итога: точного расстояния до адреса на клиенте нет, поэтому для
+    // DELIVERY берём базовую плату точки (backend добавляет км-часть и
+    // округляет вверх до рубля). Самовывоз — без доставки.
+    final deliveryFeeEstimate = checkout.channel == OrderChannel.delivery
+        ? (tenant?.deliveryBaseFeeKopecks ?? 0)
+        : 0;
+    final promoDiscount =
+        checkout.promo.isApplied ? checkout.promo.discountKopecks : 0;
+    var totalEstimate =
+        cart.subtotalCents + deliveryFeeEstimate - promoDiscount;
+    if (totalEstimate < 0) {
+      totalEstimate = 0;
+    }
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.checkoutTitle)),
       body: SafeArea(
@@ -209,6 +225,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         .read(checkoutControllerProvider.notifier)
                         .setNote(value),
                   ),
+                  const SizedBox(height: 16),
+                  PromoCodeField(
+                    promo: checkout.promo,
+                    enabled: !checkout.submitting,
+                    onApply: (code) =>
+                        ref.read(checkoutControllerProvider.notifier).applyPromo(
+                              code: code,
+                              subtotalKopecks: cart.subtotalCents,
+                              deliveryFeeKopecks: deliveryFeeEstimate,
+                            ),
+                    onRemove: () => ref
+                        .read(checkoutControllerProvider.notifier)
+                        .removePromo(),
+                  ),
                   if (belowMin) ...<Widget>[
                     const SizedBox(height: 12),
                     Container(
@@ -241,12 +271,25 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         style: TextStyle(color: theme.colorScheme.error)),
                   ],
                   const SizedBox(height: 20),
+                  if (deliveryFeeEstimate > 0)
+                    _SummaryRow(
+                      label: l10n.deliveryFeeLabel,
+                      value: Money.format(deliveryFeeEstimate),
+                    ),
+                  if (checkout.promo.isApplied)
+                    _SummaryRow(
+                      label: l10n.discountLabel,
+                      value: '−${Money.format(promoDiscount)}',
+                      valueColor: theme.colorScheme.primary,
+                      valueKey: const ValueKey<String>('checkout-discount-value'),
+                    ),
                   Row(
                     children: <Widget>[
                       Text(l10n.totalLabel, style: theme.textTheme.titleMedium),
                       const SizedBox(width: 8),
                       Text(
-                        Money.format(cart.subtotalCents),
+                        Money.format(totalEstimate),
+                        key: const ValueKey<String>('checkout-total-value'),
                         style: theme.textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
@@ -270,6 +313,43 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Компактная строка локальной сводки (доставка/скидка) над итогом.
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.valueKey,
+  });
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+  final Key? valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: <Widget>[
+          Text(label, style: theme.textTheme.bodyMedium),
+          const Spacer(),
+          Text(
+            value,
+            key: valueKey,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: valueColor,
+            ),
+          ),
+        ],
       ),
     );
   }
