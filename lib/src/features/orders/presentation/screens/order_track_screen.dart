@@ -163,9 +163,9 @@ class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> {
               if (order.status == OrderStatus.completed && !track.rated) ...<Widget>[
                 const SizedBox(height: 16),
                 _RatingCard(
-                  onSubmit: (stars) =>
+                  onSubmit: (stars, text) =>
                       ref.read(orderTrackControllerProvider(_args).notifier)
-                          .rate(stars),
+                          .rate(stars, text: text),
                 ),
               ],
               if (track.rated) ...<Widget>[
@@ -295,19 +295,29 @@ class ErrorCentered extends StatelessWidget {
   }
 }
 
-/// Оценка 1–5 звёзд + отправка.
+/// Отзыв о выполненном заказе: 1–5 звёзд + необязательный текст.
+/// Отправка идёт через `POST /tenant/reviews` (контроллер трекинга).
 class _RatingCard extends StatefulWidget {
   const _RatingCard({required this.onSubmit});
 
-  final Future<bool> Function(int stars) onSubmit;
+  final Future<bool> Function(int stars, String? text) onSubmit;
 
   @override
   State<_RatingCard> createState() => _RatingCardState();
 }
 
 class _RatingCardState extends State<_RatingCard> {
+  static const int _maxTextLength = 1000;
+
   int _stars = 5;
   bool _busy = false;
+  final _textController = TextEditingController();
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -330,20 +340,35 @@ class _RatingCardState extends State<_RatingCard> {
                       color: Colors.amber.shade700,
                     ),
                   ),
-                const Spacer(),
-                FilledButton.tonal(
-                  onPressed: _busy
-                      ? null
-                      : () async {
-                          setState(() => _busy = true);
-                          await widget.onSubmit(_stars);
-                          if (mounted) {
-                            setState(() => _busy = false);
-                          }
-                        },
-                  child: Text(l10n.rateSubmitButton),
-                ),
               ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _textController,
+              enabled: !_busy,
+              maxLength: _maxTextLength,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: l10n.reviewTextLabel,
+                hintText: l10n.reviewTextHint,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonal(
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        setState(() => _busy = true);
+                        final text = _textController.text.trim();
+                        await widget.onSubmit(_stars, text.isEmpty ? null : text);
+                        if (mounted) {
+                          setState(() => _busy = false);
+                        }
+                      },
+                child: Text(l10n.rateSubmitButton),
+              ),
             ),
           ],
         ),

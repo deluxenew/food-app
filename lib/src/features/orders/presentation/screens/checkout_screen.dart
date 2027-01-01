@@ -9,7 +9,9 @@ import '../../../cart/presentation/cart_controller.dart';
 import '../../../tenant/presentation/tenant_controller.dart';
 import '../../domain/order.dart';
 import '../checkout_controller.dart';
+import '../widgets/address_autocomplete_field.dart';
 import '../widgets/promo_code_field.dart';
+import '../widgets/schedule_time_selector.dart';
 
 /// Оформление: канал (самовывоз/доставка), контакты, адрес; Idempotency-Key
 /// одной попытки оформляется контроллером (ретрай не плодит дубли).
@@ -200,17 +202,25 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   ),
                   if (checkout.channel == OrderChannel.delivery) ...<Widget>[
                     const SizedBox(height: 12),
-                    TextField(
+                    // Геоподсказки адреса (Photon/OSM): выбор ставит текст +
+                    // координаты; ручной ввод координаты сбрасывает.
+                    AddressAutocompleteField(
                       controller: _addressController,
                       enabled: !checkout.submitting,
-                      decoration: InputDecoration(
-                        labelText: l10n.checkoutAddressLabel,
-                        hintText: l10n.checkoutAddressHint,
-                        prefixIcon: const Icon(Icons.location_on_outlined),
-                      ),
+                      label: l10n.checkoutAddressLabel,
+                      hintText: l10n.checkoutAddressHint,
                       onChanged: (value) => ref
                           .read(checkoutControllerProvider.notifier)
                           .setAddress(value),
+                      onSelected: (suggestion) {
+                        final notifier =
+                            ref.read(checkoutControllerProvider.notifier);
+                        notifier.setAddress(suggestion.label);
+                        notifier.setAddressCoords(
+                          lat: suggestion.lat,
+                          lon: suggestion.lon,
+                        );
+                      },
                     ),
                   ],
                   const SizedBox(height: 12),
@@ -224,6 +234,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     onChanged: (value) => ref
                         .read(checkoutControllerProvider.notifier)
                         .setNote(value),
+                  ),
+                  const SizedBox(height: 16),
+                  // Предзаказ ко времени: «как можно скорее» либо пресет.
+                  ScheduleTimeSelector(
+                    enabled: !checkout.submitting,
+                    onSelected: (value) => ref
+                        .read(checkoutControllerProvider.notifier)
+                        .setScheduledAt(value),
                   ),
                   const SizedBox(height: 16),
                   PromoCodeField(

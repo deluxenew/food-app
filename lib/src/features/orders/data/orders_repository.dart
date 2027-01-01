@@ -3,8 +3,10 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../../cart/domain/cart.dart';
+import '../domain/address_suggestion.dart';
 import '../domain/order.dart';
 import '../domain/promo_quote.dart';
+import '../domain/schedule_slot.dart';
 import 'order_tokens_store.dart';
 
 /// Параметры оформления (зеркало CheckoutRequest backend; [promoCode]
@@ -16,18 +18,28 @@ class CheckoutParams {
     this.customerName,
     this.customerPhone,
     this.deliveryAddress,
+    this.deliveryLat,
+    this.deliveryLon,
     this.note,
     this.promoCode,
+    this.scheduledAt,
   });
 
   final OrderChannel channel;
   final String? customerName;
   final String? customerPhone;
   final String? deliveryAddress;
+
+  /// Координаты адреса доставки (из геоподсказки); null — только текст.
+  final double? deliveryLat;
+  final double? deliveryLon;
   final String? note;
 
   /// Канонический (проверенный через validate) код промо; null — без промо.
   final String? promoCode;
+
+  /// Предзаказ ко времени; null = «как можно скорее» (backend scheduledAt=null).
+  final DateTime? scheduledAt;
 }
 
 /// Paginated-результат списочных эндпоинтов (meta backend).
@@ -93,13 +105,21 @@ class OrdersRepository {
       if (params.channel == OrderChannel.delivery &&
           params.deliveryAddress != null &&
           params.deliveryAddress!.isNotEmpty)
-        'deliveryAddress': <String, dynamic>{'text': params.deliveryAddress},
+        'deliveryAddress': <String, dynamic>{
+          'text': params.deliveryAddress,
+          // Координаты из геоподсказки опциональны: без них backend берёт
+          // базовый тариф (проверка зоны/дистанции пропускается).
+          if (params.deliveryLat != null) 'lat': params.deliveryLat,
+          if (params.deliveryLon != null) 'lon': params.deliveryLon,
+        },
       if (params.customerName != null && params.customerName!.isNotEmpty)
         'customerName': params.customerName,
       if (params.customerPhone != null && params.customerPhone!.isNotEmpty)
         'customerPhone': params.customerPhone,
       if (params.promoCode != null && params.promoCode!.trim().isNotEmpty)
         'promoCode': params.promoCode!.trim(),
+      // Предзаказ: ISO-8601 (UTC) либо отсутствие поля (= «сейчас»).
+      if (params.scheduledAt != null) 'scheduledAt': toApiIso(params.scheduledAt),
     };
     final response = await api.dio.post(
       '/orders',
@@ -215,7 +235,8 @@ class OrdersRepository {
     return stars is int ? stars : null;
   }
 
-  /// POST /tenant/orders/:id/rating — оценка 1–5 звёзд.
+  /// POST /tenant/orders/:id/rating — оценка 1–5 звёзд (старый флоу:
+  /// оценка доставки; новый флоу отзывов — [submitOrderReview]).
   Future<void> rateOrder(
     String tenantSlug,
     String orderId,
@@ -228,6 +249,58 @@ class OrdersRepository {
         'stars': stars,
         if (customerPhone != null && customerPhone.isNotEmpty)
           'customerPhone': customerPhone,
+      },
+      options: _tenantOptions(tenantSlug),
+    );
+  }
+
+  /// GET /geo/autocomplete — публичные геоподсказки адреса (Photon/OSM).
+  /// Tenant-заголовок не обязателен, но интерцептор ставит его из контекста.
+  /// q < 2 символа backend вернёт пустой список; сеть/сбой Photon — тоже
+  /// пустой список (checkout не роняется, адрес вводится вручную).
+  Future<List<AddressSuggestion>> autocompleteAddress({
+    required String query,
+    int limit = 5,
+  }) async {
+    final response = await api.dio.get(
+      '/geo/autocomplete',
+      queryParameters: <String, dynamic>{
+        'q': query.trim(),
+        'limit': limit,
+      },
+    );
+    return api
+        .unwrapList(response)
+        .whereType<Map<String, dynamic>>()
+        .map(AddressSuggestion.tryFromJson)
+        .whereType<AddressSuggestion>()
+        .toList();
+  }
+
+  /// POST /tenant/reviews — отзыв о заказе (рейтинг 1–5 + необязательный
+  /// текст/имя). Гостевой заказ защищён токеном: если передан [guestToken]
+  /// или он сохранён per-order — отправляем как orderAccessToken.
+  Future<void> submitOrderReview(
+    String tenantSlug,
+    String orderId, {
+    required int rating,
+    String? text,
+    String? customerName,
+    String? guestToken,
+  }) async {
+    final stored = tokens.read(orderId);
+    final token = (guestToken != null && guestToken.isNotEmpty)
+        ? guestToken
+        : (stored != null && stored.isNotEmpty ? stored : null);
+    await api.dio.post(
+      '/tenant/reviews',
+      data: <String, dynamic>{
+        'orderId': orderId,
+        'rating': rating,
+        if (text != null && text.trim().isNotEmpty) 'text': text.trim(),
+        if (customerName != null && customerName.trim().isNotEmpty)
+          'customerName': customerName.trim(),
+        'orderAccessToken': ?token,
       },
       options: _tenantOptions(tenantSlug),
     );

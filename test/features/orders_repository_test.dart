@@ -455,4 +455,218 @@ void main() {
       }
     });
   });
+
+  group('OrdersRepository.create — предзаказ и координаты', () {
+    test('scheduledAt уходит в теле как ISO-8601 (UTC)', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 201,
+            body: <String, dynamic>{'data': _orderJson()},
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      await repo.create(
+        tenantSlug: 'demo-shaurma',
+        cart: Cart(tenantSlug: 'demo-shaurma', lines: <CartLine>[]),
+        params: CheckoutParams(
+          channel: OrderChannel.pickup,
+          customerName: 'Гость',
+          customerPhone: '+79001234567',
+          scheduledAt: DateTime.utc(2027, 1, 5, 15, 30),
+        ),
+        idempotencyKey: 'key-scheduled',
+      );
+
+      final body = jsonDecode(adapter.bodies.single) as Map<String, dynamic>;
+      expect(body['scheduledAt'], '2027-01-05T15:30:00.000Z');
+    });
+
+    test('без scheduledAt поле отсутствует (= заказ сейчас)', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 201,
+            body: <String, dynamic>{'data': _orderJson()},
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      await repo.create(
+        tenantSlug: 'demo-shaurma',
+        cart: Cart(tenantSlug: 'demo-shaurma', lines: <CartLine>[]),
+        params: const CheckoutParams(
+          channel: OrderChannel.pickup,
+          customerName: 'Гость',
+          customerPhone: '+79001234567',
+        ),
+        idempotencyKey: 'key-asap',
+      );
+
+      final body = jsonDecode(adapter.bodies.single) as Map<String, dynamic>;
+      expect(body.containsKey('scheduledAt'), isFalse);
+    });
+
+    test('координаты доставки из геоподсказки идут в deliveryAddress', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 201,
+            body: <String, dynamic>{'data': _orderJson()},
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      await repo.create(
+        tenantSlug: 'demo-shaurma',
+        cart: Cart(tenantSlug: 'demo-shaurma', lines: <CartLine>[]),
+        params: const CheckoutParams(
+          channel: OrderChannel.delivery,
+          customerName: 'Гость',
+          customerPhone: '+79001234567',
+          deliveryAddress: 'Москва, Тверская, 1',
+          deliveryLat: 55.7573,
+          deliveryLon: 37.6156,
+        ),
+        idempotencyKey: 'key-geo',
+      );
+
+      final body = jsonDecode(adapter.bodies.single) as Map<String, dynamic>;
+      expect(body['deliveryAddress'], <String, dynamic>{
+        'text': 'Москва, Тверская, 1',
+        'lat': 55.7573,
+        'lon': 37.6156,
+      });
+    });
+
+    test('адрес без координат: только text (базовый тариф)', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 201,
+            body: <String, dynamic>{'data': _orderJson()},
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      await repo.create(
+        tenantSlug: 'demo-shaurma',
+        cart: Cart(tenantSlug: 'demo-shaurma', lines: <CartLine>[]),
+        params: const CheckoutParams(
+          channel: OrderChannel.delivery,
+          customerName: 'Гость',
+          customerPhone: '+79001234567',
+          deliveryAddress: 'ул. Ленина, 1',
+        ),
+        idempotencyKey: 'key-text-only',
+      );
+
+      final body = jsonDecode(adapter.bodies.single) as Map<String, dynamic>;
+      expect(body['deliveryAddress'], <String, dynamic>{'text': 'ул. Ленина, 1'});
+    });
+  });
+
+  group('OrdersRepository.autocompleteAddress', () {
+    test('GET /geo/autocomplete: q, limit и разбор подсказок', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 200,
+            body: <String, dynamic>{
+              'data': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'label': 'Москва, Тверская улица, 1',
+                  'lat': 55.7573,
+                  'lon': 37.6156,
+                },
+                // Некорректная запись — пропускается, не роняет список.
+                <String, dynamic>{'label': 'Без координат'},
+              ],
+            },
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      final suggestions = await repo.autocompleteAddress(query: 'Тверская');
+
+      expect(adapter.requests.single.method, 'GET');
+      expect(adapter.requests.single.uri.path, '/api/v1/geo/autocomplete');
+      expect(adapter.requests.single.uri.queryParameters['q'], 'Тверская');
+      expect(adapter.requests.single.uri.queryParameters['limit'], '5');
+
+      expect(suggestions, hasLength(1));
+      expect(suggestions.single.label, 'Москва, Тверская улица, 1');
+      expect(suggestions.single.lat, 55.7573);
+      expect(suggestions.single.lon, 37.6156);
+    });
+
+    test('пустой ответ (короткий запрос/оффлайн) — пустой список', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 200,
+            body: <String, dynamic>{'data': <Map<String, dynamic>>[]},
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      expect(await repo.autocompleteAddress(query: 'т'), isEmpty);
+    });
+  });
+
+  group('OrdersRepository.submitOrderReview', () {
+    test('POST /tenant/reviews: рейтинг, текст, имя и явный токен гостя', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 201,
+            body: <String, dynamic>{
+              'data': <String, dynamic>{'id': 'review-1', 'rating': 5},
+            },
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      await repo.submitOrderReview(
+        'demo-shaurma',
+        'order-1',
+        rating: 5,
+        text: 'Всё отлично!',
+        customerName: 'Иван',
+        guestToken: 'guest-token',
+      );
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.uri.path, '/api/v1/tenant/reviews');
+      expect(request.headers['X-Tenant-Slug'], 'demo-shaurma');
+      expect(jsonDecode(adapter.bodies.single), <String, dynamic>{
+        'orderId': 'order-1',
+        'rating': 5,
+        'text': 'Всё отлично!',
+        'customerName': 'Иван',
+        'orderAccessToken': 'guest-token',
+      });
+    });
+
+    test('гостевой токен без аргумента берётся из сохранённого per-order', () async {
+      final tokens = await _tokens(<String, Object>{
+        'sp_order_token_order-1': 'saved-token',
+      });
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 201,
+            body: <String, dynamic>{'data': <String, dynamic>{'id': 'review-1'}},
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      await repo.submitOrderReview('demo-shaurma', 'order-1', rating: 4);
+
+      final body = jsonDecode(adapter.bodies.single) as Map<String, dynamic>;
+      expect(body['orderAccessToken'], 'saved-token');
+      expect(body.containsKey('text'), isFalse);
+      expect(body.containsKey('customerName'), isFalse);
+    });
+
+    test('заказ без токена (клиент с JWT): orderAccessToken отсутствует', () async {
+      final tokens = await _tokens();
+      final adapter = FakeHttpClientAdapter((options) => FakeResponse(
+            statusCode: 201,
+            body: <String, dynamic>{'data': <String, dynamic>{'id': 'review-1'}},
+          ));
+      final repo = OrdersRepository(_api(adapter), tokens);
+
+      await repo.submitOrderReview('demo-shaurma', 'order-1', rating: 3);
+
+      final body = jsonDecode(adapter.bodies.single) as Map<String, dynamic>;
+      expect(body.containsKey('orderAccessToken'), isFalse);
+      expect(body['rating'], 3);
+    });
+  });
 }

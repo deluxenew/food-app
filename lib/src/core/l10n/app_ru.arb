@@ -184,6 +184,11 @@
   "rateOrderTitle": "Оценка заказа",
   "ratingThanks": "Спасибо за оценку!",
   "rateSubmitButton": "Отправить оценку",
+  "reviewTextLabel": "Отзыв (необязательно)",
+  "reviewTextHint": "Расскажите, как всё прошло",
+
+  "scheduleTitle": "Когда получить заказ",
+  "scheduleAsap": "Как можно скорее",
 
   "staffOrdersTitle": "Заказы точки",
   "staffOrdersEmpty": "Заказов нет",

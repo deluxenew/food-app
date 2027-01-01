@@ -1054,6 +1054,30 @@ abstract class AppLocalizations {
   /// **'Отправить оценку'**
   String get rateSubmitButton;
 
+  /// No description provided for @reviewTextLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отзыв (необязательно)'**
+  String get reviewTextLabel;
+
+  /// No description provided for @reviewTextHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расскажите, как всё прошло'**
+  String get reviewTextHint;
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Когда получить заказ'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleAsap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как можно скорее'**
+  String get scheduleAsap;
+
   /// No description provided for @staffOrdersTitle.
   ///
   /// In ru, this message translates to:

@@ -139,18 +139,22 @@ class OrderTrackController extends StateNotifier<OrderTrackState> {
     }
   }
 
-  /// Оценка доставленного заказа (1–5 звёзд).
-  Future<bool> rate(int stars) async {
+  /// Отзыв о выполненном заказе: 1–5 звёзд + необязательный текст.
+  /// Идёт через `POST /tenant/reviews` (лента отзывов точки); гостевой
+  /// токен подставляется репозиторием (аргумент или сохранённый per-order).
+  Future<bool> rate(int stars, {String? text}) async {
     final order = state.order;
     if (order == null) {
       return false;
     }
     try {
-      await repository.rateOrder(
+      await repository.submitOrderReview(
         args.tenantSlug,
         order.id,
-        stars,
-        customerPhone: order.customerPhone,
+        rating: stars,
+        text: text,
+        customerName: order.customerName,
+        guestToken: args.guestToken,
       );
       state = OrderTrackState(
         order: order,

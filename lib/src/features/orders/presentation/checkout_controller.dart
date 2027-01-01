@@ -41,17 +41,24 @@ class CheckoutState {
     this.name = '',
     this.phone = '',
     this.address = '',
+    this.addressLat,
+    this.addressLon,
     this.note = '',
     this.submitting = false,
     this.error,
     this.placedOrder,
     this.promo = const PromoState(),
+    this.scheduledAt,
   });
 
   final OrderChannel channel;
   final String name;
   final String phone;
   final String address;
+
+  /// Координаты адреса из геоподсказки (null — адрес введён вручную).
+  final double? addressLat;
+  final double? addressLon;
   final String note;
   final bool submitting;
   final String? error;
@@ -62,6 +69,9 @@ class CheckoutState {
   /// Промокод и локальная оценка скидки.
   final PromoState promo;
 
+  /// Предзаказ ко времени; null = «как можно скорее».
+  final DateTime? scheduledAt;
+
   bool get canSubmit => !submitting;
 
   CheckoutState copyWith({
@@ -69,22 +79,30 @@ class CheckoutState {
     String? name,
     String? phone,
     String? address,
+    double? addressLat,
+    double? addressLon,
     String? note,
     bool? submitting,
     String? error,
     Order? placedOrder,
     PromoState? promo,
+    DateTime? scheduledAt,
+    bool clearScheduled = false,
+    bool clearAddressCoords = false,
   }) {
     return CheckoutState(
       channel: channel ?? this.channel,
       name: name ?? this.name,
       phone: phone ?? this.phone,
       address: address ?? this.address,
+      addressLat: clearAddressCoords ? null : (addressLat ?? this.addressLat),
+      addressLon: clearAddressCoords ? null : (addressLon ?? this.addressLon),
       note: note ?? this.note,
       submitting: submitting ?? this.submitting,
       error: error,
       placedOrder: placedOrder ?? this.placedOrder,
       promo: promo ?? this.promo,
+      scheduledAt: clearScheduled ? null : (scheduledAt ?? this.scheduledAt),
     );
   }
 }
@@ -107,8 +125,28 @@ class CheckoutController extends StateNotifier<CheckoutState> {
 
   void setName(String value) => state = state.copyWith(name: value);
   void setPhone(String value) => state = state.copyWith(phone: value);
-  void setAddress(String value) => state = state.copyWith(address: value);
+
+  /// Ручной ввод адреса: координаты сбрасываются (текст больше не совпадает
+  /// с выбранной подсказкой). Выбор из подсказки ставит текст + координаты.
+  void setAddress(String value) => state = state.copyWith(
+        address: value,
+        clearAddressCoords: true,
+      );
   void setNote(String value) => state = state.copyWith(note: value);
+
+  /// Время предзаказа: null — «как можно скорее» (scheduledAt отсутствует).
+  void setScheduledAt(DateTime? value) {
+    state = value == null
+        ? state.copyWith(clearScheduled: true)
+        : state.copyWith(scheduledAt: value);
+  }
+
+  /// Координаты адреса из геоподсказки; null — адрес введён вручную.
+  void setAddressCoords({double? lat, double? lon}) {
+    state = lat == null || lon == null
+        ? state.copyWith(clearAddressCoords: true)
+        : state.copyWith(addressLat: lat, addressLon: lon);
+  }
 
   /// Проверка промокода через backend. Суммы — текущая оценка экрана
   /// (подытог корзины и известная базовая плата за доставку); для заказа
@@ -183,8 +221,11 @@ class CheckoutController extends StateNotifier<CheckoutState> {
           customerName: state.name.trim(),
           customerPhone: state.phone.trim(),
           deliveryAddress: state.address.trim(),
+          deliveryLat: state.addressLat,
+          deliveryLon: state.addressLon,
           note: state.note.trim(),
           promoCode: state.promo.appliedCode,
+          scheduledAt: state.scheduledAt,
         ),
         idempotencyKey: key,
       );

@@ -524,6 +524,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rateSubmitButton => 'Отправить оценку';
 
   @override
+  String get reviewTextLabel => 'Отзыв (необязательно)';
+
+  @override
+  String get reviewTextHint => 'Расскажите, как всё прошло';
+
+  @override
+  String get scheduleTitle => 'Когда получить заказ';
+
+  @override
+  String get scheduleAsap => 'Как можно скорее';
+
+  @override
   String get staffOrdersTitle => 'Заказы точки';
 
   @override
