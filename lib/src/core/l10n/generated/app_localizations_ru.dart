@@ -442,6 +442,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trackOrderButton => 'Отслеживать заказ';
 
   @override
+  String get orderScheduledAtLabel => 'Предзаказ';
+
+  @override
+  String get orderTableLabelLabel => 'Стол';
+
+  @override
   String get promoCodeLabel => 'Промокод';
 
   @override

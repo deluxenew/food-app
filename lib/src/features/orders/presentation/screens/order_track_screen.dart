@@ -150,6 +150,22 @@ class _OrderTrackScreenState extends ConsumerState<OrderTrackScreen> {
                 Text(order.note!,
                     style: theme.textTheme.bodySmall
                         ?.copyWith(fontStyle: FontStyle.italic)),
+              // T07: предзаказ / QR-стол / промокод — показываем, если есть.
+              if (order.scheduledAt != null && order.scheduledAt!.isNotEmpty)
+                Text(
+                  '${l10n.orderScheduledAtLabel}: ${formatDateTime(order.scheduledAt)}',
+                  style: theme.textTheme.bodySmall,
+                ),
+              if (order.tableLabel != null && order.tableLabel!.isNotEmpty)
+                Text(
+                  '${l10n.orderTableLabelLabel}: ${order.tableLabel}',
+                  style: theme.textTheme.bodySmall,
+                ),
+              if (order.promoCode != null && order.promoCode!.isNotEmpty)
+                Text(
+                  '${l10n.promoCodeLabel}: ${order.promoCode}',
+                  style: theme.textTheme.bodySmall,
+                ),
               const SizedBox(height: 16),
               if (order.status.cancellableByCustomer)
                 OutlinedButton.icon(

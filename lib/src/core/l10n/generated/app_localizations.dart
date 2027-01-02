@@ -898,6 +898,18 @@ abstract class AppLocalizations {
   /// **'Отслеживать заказ'**
   String get trackOrderButton;
 
+  /// No description provided for @orderScheduledAtLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предзаказ'**
+  String get orderScheduledAtLabel;
+
+  /// No description provided for @orderTableLabelLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стол'**
+  String get orderTableLabelLabel;
+
   /// No description provided for @promoCodeLabel.
   ///
   /// In ru, this message translates to:

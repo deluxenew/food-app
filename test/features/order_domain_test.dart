@@ -46,6 +46,27 @@ void main() {
       expect(order.deliveryAddress, 'ул. Ленина, 1');
     });
 
+    test('T07: scheduledAt/tableId/tableLabel/promoCode парсятся из ответа', () {
+      final json = _orderJson()
+        ..['scheduledAt'] = '2026-12-23T12:00:00.000Z'
+        ..['tableId'] = 'tbl-1'
+        ..['tableLabel'] = 'Стол 7'
+        ..['promoCode'] = 'SHAWARMA10';
+      final order = Order.fromJson(json, tenantSlug: 'demo');
+      expect(order.scheduledAt, '2026-12-23T12:00:00.000Z');
+      expect(order.tableId, 'tbl-1');
+      expect(order.tableLabel, 'Стол 7');
+      expect(order.promoCode, 'SHAWARMA10');
+    });
+
+    test('T07: старый backend без полей → null (не роняет парсинг)', () {
+      final order = Order.fromJson(_orderJson(), tenantSlug: 'demo');
+      expect(order.scheduledAt, isNull);
+      expect(order.tableId, isNull);
+      expect(order.tableLabel, isNull);
+      expect(order.promoCode, isNull);
+    });
+
     test('пустой/битый json не роняет парсинг', () {
       final order = Order.fromJson(<String, dynamic>{}, tenantSlug: 'demo');
       expect(order.number, 0);

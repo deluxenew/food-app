@@ -131,6 +131,10 @@ class Order {
     this.customerPhone,
     this.deliveryAddress,
     this.note,
+    this.scheduledAt,
+    this.tableId,
+    this.tableLabel,
+    this.promoCode,
   });
 
   final String id;
@@ -157,6 +161,18 @@ class Order {
   final String? deliveryAddress;
   final String? note;
 
+  /// T07: время предзаказа (ISO-8601|null); null — «как можно скорее».
+  final String? scheduledAt;
+
+  /// T07: QR-стол (DINE_IN); null — не заказ за столом.
+  final String? tableId;
+
+  /// T07: label стола из БД (авторитетный, backend T06).
+  final String? tableLabel;
+
+  /// T07: промокод заказа (факт погашения); null — без промокода.
+  final String? promoCode;
+
   factory Order.fromJson(Map<String, dynamic> json, {required String tenantSlug}) {
     final itemsJson = json['items'];
     return Order(
@@ -182,6 +198,11 @@ class Order {
       customerPhone: json['customerPhone'] as String?,
       deliveryAddress: addressTextFrom(json['deliveryAddress']),
       note: json['comment'] as String?,
+      // T07: аддитивные поля OrderResponse; старый backend без полей → null.
+      scheduledAt: json['scheduledAt'] as String?,
+      tableId: json['tableId'] as String?,
+      tableLabel: json['tableLabel'] as String?,
+      promoCode: json['promoCode'] as String?,
     );
   }
 }

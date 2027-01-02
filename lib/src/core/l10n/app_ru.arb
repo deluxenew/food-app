@@ -149,6 +149,8 @@
   "orderPlacedTitle": "Заказ оформлен",
   "orderPlacedMessage": "Заказ №{number} принят. Готовность подтвердит точка.",
   "trackOrderButton": "Отслеживать заказ",
+  "orderScheduledAtLabel": "Предзаказ",
+  "orderTableLabelLabel": "Стол",
 
   "promoCodeLabel": "Промокод",
   "promoCodeHint": "Введите код",
