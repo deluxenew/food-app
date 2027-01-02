@@ -34,8 +34,14 @@ Flutter-клиент пары food (Nuxt 4 frontend) / food-backend (NestJS 11).
 2. Только объём текущей задачи. Никакого scope creep (объём фичи по корневому
    `../AGENTS.md` — не scope creep; здесь — часть этого объёма в этом репо).
 3. ГЕЙТЫ: `flutter gen-l10n` (после правок ARB) → `flutter analyze` (0 issues)
-   → `flutter test` (все зелёные). Красные гейты = задача НЕ закрыта. CI нет —
-   гейты локальные; после push проверяй, что origin обновился.
+   → `flutter test` (все зелёные). Красные гейты = задача НЕ закрыта.
+   CI (T13): `.github/workflows/ci.yml` — ubuntu, `subosito/flutter-action`
+   (flutter 3.41.6 / Dart 3.11.4 — под `sdk: ^3.11.4` в pubspec), кэш pub,
+   шаги `pub get` → `gen-l10n` → `analyze` (0 issues) → `test`. Точное число
+   тестов на момент T13: **241**. ВНИМАНИЕ: пуш workflow-файлов требует scope
+   `workflow` у токена (`gh auth refresh -s workflow`) — до этого гейты
+   прогоняются локально, файл workflow живёт локально; после push проверяй,
+   что origin обновился.
 4. Никакого codegen (freezed/build_runner/json_serializable) — модели пишут
    руками (`fromJson`/`toJson` в domain); строгая типизация, null-safety.
 5. UI-тексты только через `AppLocalizations` (ARB) — не хардкодь строки в
