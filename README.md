@@ -43,6 +43,29 @@ Nuxt-фронта (`frontend/`) и контракт API бэкенда (`backend
 - Промокоды: публичный `POST /orders` promoCode не принимает — UI нет.
 - Пуш-уведомления, офлайн-режим чтения меню — нет.
 
+## Курьерская подсистема — реестры волн K1–K7 (план)
+
+Канон — backend `docs/courier-system.md` + `docs/api-contract.md` §«Курьерская
+подсистема» + `docs/realtime.md` + `docs/courier-env.md` (репозиторий food-backend).
+Аддитивно к существующим контрактам. App-зеркала добавляются в каждой волне:
+
+- K1: `POST /courier/register` (заявка + оферта `agreementVersion='v1'`),
+  `GET /courier/profile`, `PUT /courier/zone` (полигон), `POST /courier/ready`
+  (георазрешение + позиция); tenant: approve/reject/block/unblock, журнал/статистика.
+- K2: presence `courier:presence {lat,lon}` (socket `/staff`) + geolocator в приложении
+  (готовность смены, geo-молчание → work_ready=false).
+- K3: офферы — `GET /courier/offers`, `POST /courier/offers/:id/accept|decline`,
+  realtime `delivery:offer`/`delivery:offer_closed`.
+- K4: lifecycle — `pickup/depart/arrive/confirm/cancel/incident`, подтверждение
+  кодом клиента или отчётом (гео + опц. фото через tenant-files), арбитраж владельца.
+- K5: ETA свои формулы (haversine/скорость 5/15/25 км/ч), пуш «3 минуты», прибытие.
+- K6/K7: дашборд норм, retention геожурнала.
+
+Текущее состояние app: кабинет курьера — лента заданий/статусы/заработок
+(`features/delivery`); realtime и гео в приложении отсутствуют (будут в K2/K3:
+dart_io_client + geolocator/flutter_map — бесплатные, проверка совместимости с
+Dart ^3.11.4 перед подключением). Ролевой дом COURIER → `/courier` (контракт не меняется).
+
 ## Архитектура
 
 ```
