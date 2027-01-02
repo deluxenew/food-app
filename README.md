@@ -106,7 +106,7 @@ Dev-контур: бэкенд из `backend/` (`start.ps1`), сид-точки 
 | Gate                | Результат                                  |
 | ------------------- | ------------------------------------------ |
 | `flutter analyze`   | 0 issues                                   |
-| `flutter test`      | 112 тестов — все зелёные                   |
+| `flutter test`      | 243 теста — все зелёные                    |
 | `flutter build web` | release-сборка успешна (wasm dry run OK)   |
 | Runtime (web)       | E2E-сценарий против живого dev-бэкенда     |
 

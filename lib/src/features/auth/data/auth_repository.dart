@@ -12,6 +12,7 @@ class AuthSession {
     required this.accessToken,
     required this.user,
     this.tenantId,
+    this.expiresIn,
   });
 
   final String accessToken;
@@ -19,6 +20,13 @@ class AuthSession {
 
   /// Id созданного тенанта — только register.
   final String? tenantId;
+
+  /// T14.8: срок жизни access-токена в СЕКУНДАХ (`data.expiresIn` backend,
+  /// дефолт backend JWT_ACCESS_TTL='15m' = 900). Аддитивное поле: у старого
+  /// backend отсутствует → null. Приложение ретраит refresh РЕАКТИВНО (на 401,
+  /// silent refresh с in-flight lock), поэтому proactive-таймер по этому
+  /// полю не нужен; поле — зеркало контракта для клиентов/отладки.
+  final int? expiresIn;
 }
 
 class AuthRepository {
@@ -45,7 +53,11 @@ class AuthRepository {
     };
     final response = await api.dio.post('/auth/login', data: body);
     final payload = await _persistTokenPayload(response);
-    return AuthSession(accessToken: payload.accessToken, user: payload.user);
+    return AuthSession(
+      accessToken: payload.accessToken,
+      user: payload.user,
+      expiresIn: payload.expiresIn,
+    );
   }
 
   /// POST /auth/register — регистрация staff-владельца точки:
@@ -68,6 +80,7 @@ class AuthRepository {
       accessToken: payload.accessToken,
       user: payload.user,
       tenantId: data['tenantId'] as String?,
+      expiresIn: payload.expiresIn,
     );
   }
 
@@ -92,7 +105,11 @@ class AuthRepository {
       },
     );
     final payload = await _persistTokenPayload(response);
-    return AuthSession(accessToken: payload.accessToken, user: payload.user);
+    return AuthSession(
+      accessToken: payload.accessToken,
+      user: payload.user,
+      expiresIn: payload.expiresIn,
+    );
   }
 
   /// POST /auth/otp-request — запрос OTP-кода входа (канал telegram/email;
@@ -138,7 +155,11 @@ class AuthRepository {
       },
     );
     final payload = await _persistTokenPayload(response);
-    return AuthSession(accessToken: payload.accessToken, user: payload.user);
+    return AuthSession(
+      accessToken: payload.accessToken,
+      user: payload.user,
+      expiresIn: payload.expiresIn,
+    );
   }
 
   /// POST /auth/password-change — смена пароля парольного аккаунта;
@@ -198,6 +219,7 @@ class AuthRepository {
   }
 
   /// Токен-конверт → сохранение сессии (refresh-токен из Set-Cookie).
+  /// T14.8: `data.expiresIn` (секунды access-токена) парсится в сессию.
   Future<_TokenPayload> _persistTokenPayload(Response<dynamic> response) async {
     final data = api.unwrapObject(response);
     final accessToken = data['accessToken'] as String?;
@@ -215,15 +237,24 @@ class AuthRepository {
       refreshToken: ApiClient.extractRefreshToken(response),
       user: user,
     );
-    return _TokenPayload(accessToken: accessToken, user: user);
+    return _TokenPayload(
+      accessToken: accessToken,
+      user: user,
+      expiresIn: data['expiresIn'] as int?,
+    );
   }
 }
 
 class _TokenPayload {
-  const _TokenPayload({required this.accessToken, required this.user});
+  const _TokenPayload({
+    required this.accessToken,
+    required this.user,
+    this.expiresIn,
+  });
 
   final String accessToken;
   final AuthUser user;
+  final int? expiresIn;
 }
 
 /// Результат otp-request: канал доставки кода + dev-код (только dev).
