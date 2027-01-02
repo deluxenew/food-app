@@ -18,6 +18,15 @@ void main() {
 
     test('запятая как разделитель', () {
       expect(Money.fromRubles('250,50'), 25050);
+      expect(Money.fromRubles('250,00'), 25000);
+    });
+
+    test('T10: более двух знаков дроби → FormatException (не обрезание)', () {
+      expect(() => Money.fromRubles('250.005'), throwsFormatException);
+      expect(() => Money.fromRubles('0.123'), throwsFormatException);
+      expect(() => Money.fromRubles('250,005'), throwsFormatException);
+      // Мягкий парсер на той же строке → null (без тихой потери копеек).
+      expect(Money.tryParse('250.005'), isNull);
     });
 
     test('отрицательные суммы', () {
@@ -52,17 +61,27 @@ void main() {
   });
 
   group('Money.format', () {
+    test('T10: граничные суммы — целочисленная арифметика без float', () {
+      expect(Money.format(0), '0,00 ₽');
+      expect(Money.format(1), '0,01 ₽');
+      expect(Money.format(99), '0,99 ₽');
+      expect(Money.format(100), '1,00 ₽');
+      expect(Money.format(-1), '-0,01 ₽');
+      expect(Money.format(-99), '-0,99 ₽');
+      expect(Money.format(-5050), '-50,50 ₽');
+      expect(Money.format(-5000), '-50,00 ₽');
+    });
+
     test('рубли с копейками и символом валюты', () {
       final formatted = Money.format(25000);
-      expect(formatted, contains('250'));
-      expect(formatted, contains('00'));
-      expect(formatted, endsWith('₽'));
+      expect(formatted, '250,00 ₽');
     });
 
     test('разделитель тысяч — пробел (ru-локаль)', () {
       final formatted = Money.format(123456700);
       // 1 234 567,00 — неразрывный пробел (U+00A0) в ru-локали intl.
-      expect(formatted, matches(RegExp(r'1[\s\u00A0]234[\s\u00A0]567')));
+      expect(formatted, matches(RegExp(r'1[\s\u00A0]234[\s\u00A0]567,00 ₽')));
+      expect(Money.format(-123456700), matches(RegExp(r'^-1[\s\u00A0]234[\s\u00A0]567,00 ₽$')));
     });
 
     test('отрицательные', () {

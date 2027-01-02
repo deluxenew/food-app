@@ -39,14 +39,19 @@ class ApiClient {
   final TenantContext tenant;
   final Dio dio;
 
-  /// Вызывается, когда refresh невозможен или не удался (401 везде) —
-  /// вызывающая сторона гасит сессию и ведёт на экран входа.
+  /// Вызывается, когда refresh-семья ПОГАСЛА надолго — достоверный отказ
+  /// сервера (401: TOKEN_INVALID/TOKEN_REUSED) или refresh-токена нет вовсе.
+  /// При сетевом сбое (connection/timeout — сервер не отвечал) НЕ вызывается:
+  /// сессия сохраняется, исходная ошибка отдаётся вызывающей стороне как
+  /// retryable (ApiError NETWORK/TIMEOUT). Вызывающая сторона гасит сессию
+  /// и ведёт на экран входа.
   void Function()? onSessionExpired;
 
   static const Set<String> _authExactPaths = <String>{
     '/auth/login',
     '/auth/register',
     '/auth/customer-register',
+    '/auth/customer-entry',
     '/auth/refresh',
     '/auth/password-request',
     '/auth/password-reset',
@@ -133,7 +138,7 @@ class _ApiInterceptor extends Interceptor {
   _ApiInterceptor(this.client);
 
   final ApiClient client;
-  Completer<bool>? _refreshCompleter;
+  Completer<_RefreshOutcome>? _refreshCompleter;
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -177,8 +182,8 @@ class _ApiInterceptor extends Interceptor {
     if (apiError.isAuth &&
         !client.isAuthPath(requestOptions.uri.path) &&
         requestOptions.extra['noRefresh'] != true) {
-      final refreshed = await _refreshWithLock();
-      if (refreshed) {
+      final outcome = await _refreshWithLock();
+      if (outcome == _RefreshOutcome.success) {
         requestOptions.extra['noRefresh'] = true;
         try {
           final response = await client.dio.fetch(requestOptions);
@@ -187,7 +192,12 @@ class _ApiInterceptor extends Interceptor {
           return handler.reject(error);
         }
       }
-      client.onSessionExpired?.call();
+      // T10: сессию гасим ТОЛЬКО при достоверном отказе (401 сервера /
+      // refresh-токена нет). Сетевой сбой refresh → сессия жива, исходная
+      // ошибка уходит как retryable (ApiError NETWORK/TIMEOUT).
+      if (outcome == _RefreshOutcome.rejected) {
+        client.onSessionExpired?.call();
+      }
     }
 
     handler.reject(error);
@@ -195,45 +205,74 @@ class _ApiInterceptor extends Interceptor {
 
   /// Refresh-семья: ротация токена + сохранение нового refresh-токена.
   /// Одновременные 401 ждут уже идущий refresh (один запрос на серию).
-  Future<bool> _refreshWithLock() async {
+  /// Результат (T10): success — токены ротированы; rejected — достоверный
+  /// отказ (сервер 401 либо refresh-токена нет); retryable — сетевой сбой
+  /// или 5xx (сессия сохраняется, ошибка повторима).
+  Future<_RefreshOutcome> _refreshWithLock() async {
     final inFlight = _refreshCompleter;
     if (inFlight != null) {
       return inFlight.future;
     }
-    final completer = Completer<bool>();
+    final completer = Completer<_RefreshOutcome>();
     _refreshCompleter = completer;
     try {
       final refreshToken = client.session.refreshToken;
       if (refreshToken == null || refreshToken.isEmpty) {
-        completer.complete(false);
-        return false;
+        // Refresh-токена нет (на web cookie-jar пуст при старте и тело
+        // легаси-пути нет) — восстановить сессию нельзя: достоверно.
+        completer.complete(_RefreshOutcome.rejected);
+        return _RefreshOutcome.rejected;
       }
       // Тело `{refreshToken}` — легаси-путь для не-браузерных клиентов
       // (на нативе cookie-jar пуст при старте приложения); на web
       // cookie приоритетнее тела, устаревшее тело безвредно.
-      final response = await client.dio.post(
-        '/auth/refresh',
-        data: <String, dynamic>{'refreshToken': refreshToken},
-        options: Options(extra: <String, dynamic>{'noRefresh': true}),
-      );
-      final data = client.unwrapObject(response);
-      final accessToken = data['accessToken'] as String?;
-      if (accessToken == null || accessToken.isEmpty) {
-        completer.complete(false);
-        return false;
+      try {
+        final response = await client.dio.post(
+          '/auth/refresh',
+          data: <String, dynamic>{'refreshToken': refreshToken},
+          options: Options(extra: <String, dynamic>{'noRefresh': true}),
+        );
+        final data = client.unwrapObject(response);
+        final accessToken = data['accessToken'] as String?;
+        if (accessToken == null || accessToken.isEmpty) {
+          // Сервер ответил, но пары токенов нет — повтор не поможет.
+          completer.complete(_RefreshOutcome.rejected);
+          return _RefreshOutcome.rejected;
+        }
+        await client.session.updateTokens(
+          accessToken: accessToken,
+          // Ротация: новый токен из Set-Cookie; null (web) — прежний остаётся.
+          refreshToken: ApiClient.extractRefreshToken(response),
+        );
+        completer.complete(_RefreshOutcome.success);
+        return _RefreshOutcome.success;
+      } on DioException catch (err) {
+        // Достоверный отказ — сервер ответил 401 (TOKEN_INVALID /
+        // TOKEN_REUSED / invalid_grant): refresh-семья мертва. Любой иной
+        // ответ (5xx) и сетевые сбои (connection/timeout, ответа нет) —
+        // retryable: сессию НЕ гасим.
+        final definitive = err.type == DioExceptionType.badResponse &&
+            err.response?.statusCode == 401;
+        final outcome = definitive
+            ? _RefreshOutcome.rejected
+            : _RefreshOutcome.retryable;
+        completer.complete(outcome);
+        return outcome;
       }
-      await client.session.updateTokens(
-        accessToken: accessToken,
-        // Ротация: новый токен из Set-Cookie; null (web) — прежний остаётся.
-        refreshToken: ApiClient.extractRefreshToken(response),
-      );
-      completer.complete(true);
-      return true;
-    } on DioException {
-      completer.complete(false);
-      return false;
     } finally {
       _refreshCompleter = null;
     }
   }
+}
+
+/// Итог refresh-попытки (T10): гасить сессию или оставить retryable.
+enum _RefreshOutcome {
+  /// Токены ротированы — исходный запрос повторяется.
+  success,
+
+  /// Достоверный отказ: сервер 401 либо refresh-токена нет — сессия гасится.
+  rejected,
+
+  /// Сетевой сбой/5xx — сессия жива, ошибка повторима.
+  retryable,
 }

@@ -9,9 +9,11 @@ import 'package:intl/intl.dart';
 class Money {
   const Money._();
 
-  /// `"250.00"` → 25000; `"250,5"` → 25050; запятая и пробел-разделитель
-  /// внутри числа не поддерживаются (контракт backend их не даёт).
-  /// Некорректная строка → [FormatException].
+  /// `"250.00"` → 25000; `"250,5"` → 25050 (запятая нормализуется в точку —
+  /// UX-ввод; контракт backend даёт только точку). Пробел-разделитель внутри
+  /// числа не поддерживается.
+  /// Более двух знаков дроби → [FormatException] (НЕ молчаливое обрезание:
+  /// «250.005» — опечатка, а не округление денег).
   static int fromRubles(String value) {
     final normalized = value.trim().replaceAll(',', '.');
     if (!RegExp(r'^-?\d+(?:\.\d+)?$').hasMatch(normalized)) {
@@ -22,7 +24,10 @@ class Money {
     final parts = unsigned.split('.');
     final rubles = int.parse(parts[0]);
     final fraction = parts.length > 1 ? parts[1] : '';
-    final hundredths = int.parse(fraction.padRight(2, '0').substring(0, 2));
+    if (fraction.length > 2) {
+      throw FormatException('Сумма "$value" имеет более двух знаков дроби');
+    }
+    final hundredths = int.parse(fraction.padRight(2, '0'));
     final cents = rubles * 100 + hundredths;
     return negative ? -cents : cents;
   }
@@ -39,11 +44,17 @@ class Money {
     }
   }
 
-  static final NumberFormat _ruFormat = NumberFormat('#,##0.00', 'ru_RU');
+  /// Группировка тысяч — только для целой рублёвой части (intl, ru-локаль).
+  static final NumberFormat _ruGroup = NumberFormat('#,##0', 'ru_RU');
 
-  /// 25000 → `"250,00 ₽"`; 123456700 → `"1 234 567,00 ₽"`.
+  /// 25000 → `"250,00 ₽"`; 123456700 → `"1 234 567,00 ₽"`; -5050 → `"-50,50 ₽"`.
+  /// Целочисленная арифметика без float-деления `cents/100`: рубли = `abs ~/ 100`,
+  /// копейки = `abs % 100` с padLeft(2, '0'); знак — отдельным префиксом.
   static String format(int cents) {
     final sign = cents < 0 ? '-' : '';
-    return '$sign${_ruFormat.format(cents.abs() / 100)} ₽';
+    final abs = cents.abs();
+    final rubles = _ruGroup.format(abs ~/ 100);
+    final kopecks = (abs % 100).toString().padLeft(2, '0');
+    return '$sign$rubles,$kopecks ₽';
   }
 }
