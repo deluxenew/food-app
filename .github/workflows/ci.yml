@@ -1,0 +1,42 @@
+name: CI
+
+# Гейты Flutter-клиента (T13): analyze (0 issues) + test.
+# Стиль — как в CI backend/frontend (ubuntu, кэш pub).
+# Flutter-версия пинится под dart sdk ^3.11.4 в pubspec/environment
+# (локальный stable на момент задачи: 3.41.6 / Dart 3.11.4).
+# ВНИМАНИЕ: пуш workflow-файлов требует scope `workflow` у токена;
+# до `gh auth refresh -s workflow` файл живёт только локально.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  checks:
+    name: Analyze / Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.6
+          channel: stable
+
+      - name: Pub cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - run: flutter pub get
+
+      # l10n-строки генерируются до analyze (анализируется сгенерированный код).
+      - run: flutter gen-l10n
+
+      - run: flutter analyze
+
+      # Точное число тестов на момент K0: 243 (T14 добавил token_ttl_test).
+      - run: flutter test
